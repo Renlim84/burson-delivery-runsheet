@@ -3,32 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Burson Auto Parts Benalla - Digital Runsheet</title>
+    <title>Burson Runsheet - Digital & Fillable</title>
 
     <!-- Apple iOS Web App / PWA Configuration -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Burson Runsheet">
-    <meta name="theme-color" content="#dc2626">
     <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23dc2626'/%3E%3Ctext x='90' y='82' font-family='Arial,sans-serif' font-weight='900' font-size='38' fill='white' text-anchor='middle'%3EBURSON%3C/text%3E%3Ctext x='90' y='124' font-family='Arial,sans-serif' font-weight='700' font-size='22' fill='%23fecaca' text-anchor='middle'%3ERUNSHEET%3C/text%3E%3C/svg%3E">
 
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2pdf.js for direct A4 PDF file generation -->
+    <!-- html2pdf for direct PDF file generation on End of Day -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-        }
-
         /* Prevent iOS Safari zoom on form inputs */
         input, select, textarea {
             font-size: 16px !important;
@@ -39,7 +26,7 @@
             }
         }
 
-        /* Floating Searchable Business Dropdown */
+        /* Floating Searchable Dropdown */
         .combo-dropdown {
             position: fixed;
             z-index: 60;
@@ -70,7 +57,7 @@
 
         /* Safe area padding for iPhone notch/home bar */
         .pb-safe {
-            padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
         }
         .bottom-bar-safe {
             padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
@@ -80,7 +67,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 9mm;
+                margin: 10mm;
             }
             body {
                 background: #ffffff !important;
@@ -113,7 +100,7 @@
                 font-size: 11px !important;
             }
             table th, table td {
-                padding: 3.5px 5px !important;
+                padding: 4px 6px !important;
                 font-size: 11px !important;
             }
             .print-photo-appendix {
@@ -126,48 +113,50 @@
 </head>
 <body class="bg-gray-100 text-gray-900 min-h-screen pb-safe md:py-6 md:px-4">
 
-    <!-- Toast Notification Banner (Replaces native alert/confirm) -->
-    <div id="toastBanner" class="no-print hidden fixed top-4 left-1/2 -translate-x-1/2 z-[70] bg-gray-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-gray-700 flex items-center space-x-2 max-w-[92vw]">
-        <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="toastText">Saved</span>
-    </div>
-
-    <!-- Main Sheet Container (captured by PDF generator & print) -->
+    <!-- Main Sheet Container -->
     <div id="runsheetContainer" class="print-sheet max-w-5xl mx-auto bg-white md:rounded-2xl md:shadow-lg p-4 sm:p-6 md:p-8">
 
-        <!-- 1. Header & Action Toolbar -->
+        <!-- Header & Action Toolbar -->
         <div class="border-b-2 border-red-600 pb-4 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div class="flex items-center space-x-3">
-                <img id="headerLogoPreview" src="" alt="Freight Logo" class="hidden w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-gray-200 shrink-0">
-                <div>
-                    <div class="text-xs font-extrabold tracking-widest text-red-600 uppercase">HEI-TANA FREIGHT</div>
-                    <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-gray-900 leading-tight">BURSON AUTO PARTS</h1>
-                    <div class="text-xs sm:text-sm font-bold text-gray-600 tracking-wide">BENALLA</div>
+            <div class="flex items-center justify-between w-full md:w-auto gap-3">
+                <div class="flex items-center space-x-3">
+                    <img id="headerLogoPreview" src="" alt="Left Logo" class="hidden w-12 h-12 rounded-xl object-contain border border-gray-200 bg-white p-0.5">
+                    <div>
+                        <div class="text-xs font-extrabold tracking-widest text-red-600 uppercase">HEI-TANA FREIGHT</div>
+                        <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-gray-900 leading-tight">BURSON AUTO PARTS</h1>
+                        <div class="text-xs sm:text-sm font-bold text-gray-600 tracking-wide">BENALLA</div>
+                    </div>
                 </div>
+                <!-- Right Logo (Mobile & Print) -->
+                <img id="rightLogoMobilePrint" src="" alt="Right Logo" class="hidden md:hidden print:block w-14 h-12 rounded-xl object-contain border border-gray-200 bg-white p-0.5 shrink-0">
             </div>
 
-            <!-- Desktop / iPad Top Action Bar -->
-            <div class="no-print hidden md:flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openBusinessesModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
-                    Businesses
-                </button>
-                <button type="button" onclick="openSettingsModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
-                    Settings &amp; Icon
-                </button>
-                <button type="button" onclick="openClearModal()" class="bg-gray-100 hover:bg-red-50 text-red-700 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
-                    New Run
-                </button>
-                <button type="button" onclick="window.print()" class="bg-gray-800 hover:bg-black text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition">
-                    Print / PDF
-                </button>
-                <button type="button" onclick="triggerEndOfDay()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition flex items-center space-x-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    <span>End of Day</span>
-                </button>
+            <!-- Desktop / iPad Top Action Bar + Right Logo -->
+            <div class="flex items-center gap-2.5 self-end md:self-auto">
+                <div class="no-print hidden md:flex flex-wrap items-center gap-2">
+                    <button onclick="openBusinessesModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
+                        Businesses
+                    </button>
+                    <button onclick="openSettingsModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
+                        Settings &amp; Logos
+                    </button>
+                    <button onclick="clearRunsheet()" class="bg-gray-100 hover:bg-red-50 text-red-700 font-semibold text-xs px-3 py-2 rounded-lg border border-gray-300 transition">
+                        New Run
+                    </button>
+                    <button onclick="window.print()" class="bg-gray-800 hover:bg-black text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition">
+                        Print / PDF
+                    </button>
+                    <button onclick="triggerEndOfDay()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>End of Day</span>
+                    </button>
+                </div>
+                <!-- Right Logo (iPad & Desktop) -->
+                <img id="headerRightLogoPreview" src="" alt="Right Logo" class="hidden md:block w-16 h-12 rounded-xl object-contain border border-gray-200 bg-white p-0.5 shrink-0">
             </div>
         </div>
 
-        <!-- 2. Live Totals Strip -->
+        <!-- Live Totals Strip -->
         <div class="no-print grid grid-cols-4 gap-2 mb-5 bg-red-50/70 border border-red-100 rounded-xl p-2.5 text-center">
             <div>
                 <div class="text-[10px] font-bold uppercase text-gray-500">Total CTN</div>
@@ -187,45 +176,42 @@
             </div>
         </div>
 
-        <!-- 3. Top Trip Details Grid -->
+        <!-- Top Trip Details -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
             <div>
-                <label for="driverName" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">NAME:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">NAME:</label>
                 <input type="text" id="driverName" oninput="saveState()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Driver Name">
             </div>
             <div>
-                <label for="runDate" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">DATE:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">DATE:</label>
                 <div class="flex items-center space-x-1.5">
                     <input type="date" id="runDate" onchange="saveState()" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
                     <span class="text-xs font-bold text-gray-600 whitespace-nowrap">/2026</span>
                 </div>
             </div>
             <div>
-                <label for="startTime" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">START TIME:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">START TIME:</label>
                 <input type="time" id="startTime" onchange="saveState()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
             </div>
             <div>
-                <label for="finishTime" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">FINISH TIME:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">FINISH TIME:</label>
                 <input type="time" id="finishTime" onchange="saveState()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
             </div>
             <div>
-                <label for="odoStart" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">ODOMETER START:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">ODOMETER START:</label>
                 <input type="number" inputmode="numeric" id="odoStart" oninput="calculateKm()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Start KM">
             </div>
             <div>
-                <label for="odoEnd" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">ODOMETER END:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">ODOMETER END:</label>
                 <input type="number" inputmode="numeric" id="odoEnd" oninput="calculateKm()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="End KM">
             </div>
             <div class="sm:col-span-2">
-                <div class="flex items-center justify-between mb-1">
-                    <label for="kmTravelled" class="block text-[11px] font-bold text-gray-700 uppercase">KM'S TRAVELLED:</label>
-                    <button type="button" id="resetKmBtn" onclick="resetKmAuto()" class="no-print hidden text-[11px] font-bold text-red-600 hover:underline">Reset auto-calc</button>
-                </div>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">KM'S TRAVELLED:</label>
                 <input type="text" id="kmTravelled" oninput="manualKmOverride()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Auto-calculated">
             </div>
         </div>
 
-        <!-- 4. BURSON DELIVERIES (1–10) -->
+        <!-- STANDARD BURSON DELIVERIES (10 ROWS) -->
         <div class="mb-7">
             <div class="flex items-center justify-between mb-2.5">
                 <h2 class="text-xs sm:text-sm font-extrabold tracking-wider text-gray-800 uppercase">Burson Deliveries (1–10)</h2>
@@ -236,8 +222,8 @@
             <div id="standardMobileCards" class="mobile-only md:hidden space-y-3"></div>
 
             <!-- iPad / Desktop / Print Table (>= 768px) -->
-            <div class="desktop-table-view hidden md:block overflow-x-auto rounded-xl border border-gray-300">
-                <table class="w-full border-collapse text-left">
+            <div class="desktop-table-view hidden md:block overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-300 text-left">
                     <thead>
                         <tr class="bg-gray-200 text-gray-800 text-xs uppercase">
                             <th class="border border-gray-300 p-2 text-center w-10">#</th>
@@ -254,11 +240,11 @@
             </div>
         </div>
 
-        <!-- 5. ADDITIONAL DROPS -->
+        <!-- ADDITIONAL DROPS -->
         <div class="mb-7">
             <div class="flex items-center justify-between mb-2.5">
                 <h2 class="text-xs sm:text-sm font-extrabold tracking-wider text-gray-800 uppercase">ADDITIONAL DROPS:</h2>
-                <button type="button" onclick="addAdditionalDrop()" class="no-print bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-3.5 rounded-lg shadow-sm transition">
+                <button onclick="addAdditionalDrop()" class="no-print bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-3.5 rounded-lg shadow-sm transition">
                     + Add Drop
                 </button>
             </div>
@@ -267,8 +253,8 @@
             <div id="additionalMobileCards" class="mobile-only md:hidden space-y-3"></div>
 
             <!-- iPad / Desktop / Print Table (>= 768px) -->
-            <div class="desktop-table-view hidden md:block overflow-x-auto rounded-xl border border-gray-300">
-                <table class="w-full border-collapse text-left">
+            <div class="desktop-table-view hidden md:block overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-300 text-left">
                     <thead>
                         <tr class="bg-gray-200 text-gray-800 text-xs uppercase">
                             <th class="border border-gray-300 p-2 w-20">CTN</th>
@@ -285,19 +271,19 @@
             </div>
         </div>
 
-        <!-- 6. Footer / Jabek Times -->
+        <!-- Footer / Jabek Times -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
             <div>
-                <label for="jabekStart" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">JABEK/OTHER START TIME:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">JABEK/OTHER START TIME:</label>
                 <input type="time" id="jabekStart" onchange="saveState()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
             </div>
             <div>
-                <label for="jabekFinish" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">FINISH TIME:</label>
+                <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">FINISH TIME:</label>
                 <input type="time" id="jabekFinish" onchange="saveState()" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
             </div>
         </div>
 
-        <!-- 8. Attached Delivery Drop Photos Section (Included in Print & PDF Exports) -->
+        <!-- Attached Delivery Photos Section (Visible on screen when photos exist & included in PDF/Print) -->
         <div id="photoGallerySection" class="hidden mt-7 pt-5 border-t-2 border-gray-200 print-photo-appendix">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-800">Attached Delivery Drop Photos</h3>
@@ -311,22 +297,22 @@
     <!-- Hidden File Input for Delivery Drop Camera / Photo Picker -->
     <input type="file" id="dropPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handleDropPhotoSelected(event)">
 
-    <!-- 7. Sticky Mobile Bottom Thumb Bar (< 768px) -->
+    <!-- Sticky Mobile Bottom Thumb Bar (< 768px) -->
     <div class="no-print md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200 px-3 pt-2.5 bottom-bar-safe z-40 shadow-lg">
         <div class="grid grid-cols-4 gap-1.5 max-w-lg mx-auto">
-            <button type="button" onclick="addAdditionalDrop()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-gray-100 active:bg-gray-200 text-gray-800">
+            <button onclick="addAdditionalDrop()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-gray-100 active:bg-gray-200 text-gray-800">
                 <span class="text-sm font-black leading-none">+</span>
                 <span class="text-[10px] font-bold mt-1">Add Drop</span>
             </button>
-            <button type="button" onclick="openBusinessesModal()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-gray-100 active:bg-gray-200 text-gray-800">
+            <button onclick="openBusinessesModal()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-gray-100 active:bg-gray-200 text-gray-800">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                 <span class="text-[10px] font-bold mt-1">Businesses</span>
             </button>
-            <button type="button" onclick="openSettingsModal()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-gray-100 active:bg-gray-200 text-gray-800">
+            <button onclick="openSettingsModal()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-gray-100 active:bg-gray-200 text-gray-800">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <span class="text-[10px] font-bold mt-1">Settings</span>
             </button>
-            <button type="button" onclick="triggerEndOfDay()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-red-600 active:bg-red-700 text-white shadow">
+            <button onclick="triggerEndOfDay()" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-red-600 active:bg-red-700 text-white shadow">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 <span class="text-[10px] font-bold mt-1">End of Day</span>
             </button>
@@ -341,96 +327,93 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
             <div class="flex justify-between items-center border-b pb-3 mb-4">
                 <h3 class="font-black text-lg text-gray-900">Saved Business Names</h3>
-                <button type="button" onclick="closeModal('businessesModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
+                <button onclick="closeModal('businessesModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
             </div>
             <div class="flex space-x-2 mb-4">
-                <input type="text" id="newBusinessInput" class="flex-1 border border-gray-300 rounded-xl px-3 py-2" placeholder="Add new business...">
-                <button type="button" onclick="addBusinessFromModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm">Add</button>
+                <input type="text" id="newBusinessInput" class="flex-1 border border-gray-300 rounded-lg px-3 py-2" placeholder="Add new business...">
+                <button onclick="addBusinessFromModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg text-sm">Add</button>
             </div>
-            <div id="businessListContainer" class="max-h-60 overflow-y-auto divide-y divide-gray-100 border rounded-xl mb-4"></div>
+            <div id="businessListContainer" class="max-h-60 overflow-y-auto divide-y divide-gray-100 border rounded-lg mb-4"></div>
             <div class="flex justify-between items-center">
-                <button type="button" onclick="resetDefaultBusinesses()" class="text-xs text-gray-500 hover:text-red-600 underline">Reset Defaults</button>
-                <button type="button" onclick="closeModal('businessesModal')" class="bg-gray-800 text-white text-sm font-bold px-4 py-2 rounded-xl">Done</button>
+                <button onclick="resetDefaultBusinesses()" class="text-xs text-gray-500 hover:text-red-600 underline">Reset Defaults</button>
+                <button onclick="closeModal('businessesModal')" class="bg-gray-800 text-white text-sm font-bold px-4 py-2 rounded-lg">Done</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: End of Day PDF & Email Confirmation -->
+    <!-- MODAL: End of Day Email & PDF Confirmation -->
     <div id="eodModal" class="no-print hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
             <div class="flex justify-between items-center border-b pb-3 mb-4">
                 <h3 class="font-black text-lg text-gray-900">End of Day — PDF &amp; Email</h3>
-                <button type="button" onclick="closeModal('eodModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
+                <button onclick="closeModal('eodModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
             </div>
-            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
-                This will export your completed runsheet (including any attached delivery photos) as a clean A4 PDF and open your email app or iOS Share Sheet ready to send.
+            <p class="text-xs text-gray-600 mb-3">
+                This will export your completed runsheet (including both logos, full deliveries summary, and any attached delivery photos) as a PDF file and open your email app pre-addressed to your End of Day recipient.
             </p>
             <div class="mb-4">
-                <label for="eodRecipientInput" class="block text-xs font-bold text-gray-700 uppercase mb-1">Recipient Email Address:</label>
-                <input type="email" id="eodRecipientInput" class="w-full border border-gray-300 rounded-xl px-3 py-2" placeholder="dispatch@heitanafreight.com.au">
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Recipient Email Address:</label>
+                <input type="email" id="eodRecipientInput" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="dispatch@example.com">
             </div>
-            <div id="eodStatusMsg" class="hidden text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-xl p-2.5 mb-3"></div>
+            <div id="eodStatusMsg" class="hidden text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-lg p-2.5 mb-3"></div>
             <div class="flex flex-col sm:flex-row justify-end gap-2">
-                <button type="button" onclick="closeModal('eodModal')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm px-4 py-2.5 rounded-xl">Cancel</button>
-                <button type="button" id="eodExecuteBtn" onclick="executeEndOfDay()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center space-x-2">
+                <button onclick="closeModal('eodModal')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm px-4 py-2.5 rounded-lg">Cancel</button>
+                <button id="eodExecuteBtn" onclick="executeEndOfDay()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-4 py-2.5 rounded-lg shadow flex items-center justify-center space-x-2">
                     <span>Save PDF &amp; Send Email</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: Settings & Custom App Icon -->
+    <!-- MODAL: Settings & Logos -->
     <div id="settingsModal" class="no-print hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3 mb-4">
-                <h3 class="font-black text-lg text-gray-900">Settings &amp; App Icon</h3>
-                <button type="button" onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
+                <h3 class="font-black text-lg text-gray-900">Settings &amp; Logos</h3>
+                <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-gray-700 font-bold text-xl px-2">&times;</button>
             </div>
             <div class="space-y-4">
                 <div>
-                    <label for="settingsEodEmail" class="block text-xs font-bold text-gray-700 uppercase mb-1">Default End of Day Email:</label>
-                    <input type="email" id="settingsEodEmail" class="w-full border border-gray-300 rounded-xl px-3 py-2" placeholder="e.g. accounts@heitanafreight.com.au">
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Default End of Day Email:</label>
+                    <input type="email" id="settingsEodEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="e.g. accounts@heitanafreight.com.au">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Custom Home Screen App Icon:</label>
-                    <input type="file" accept="image/*" onchange="uploadCustomIcon(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
-                    <p class="text-[11px] text-gray-500 mt-1">Upload a square logo before tapping Share &rarr; Add to Home Screen in Safari.</p>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-gray-700 uppercase">Left Logo &amp; Home Screen App Icon:</label>
+                        <button type="button" onclick="removeLeftLogo()" class="text-[11px] font-semibold text-red-600 hover:underline">Remove</button>
+                    </div>
+                    <input type="file" accept="image/*" onchange="uploadCustomIcon(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                    <p class="text-[11px] text-gray-500 mt-1">Displays on the left of the header and sets your iPhone/iPad Home Screen icon.</p>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-gray-700 uppercase">Right Header Logo (Optional):</label>
+                        <button type="button" onclick="removeRightLogo()" class="text-[11px] font-semibold text-red-600 hover:underline">Remove</button>
+                    </div>
+                    <input type="file" accept="image/*" onchange="uploadRightLogo(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-800 hover:file:bg-gray-200">
+                    <p class="text-[11px] text-gray-500 mt-1">Displays on the right side of the header on screen, print, and End of Day PDFs.</p>
                 </div>
                 <div class="pt-3 border-t flex justify-between items-center">
-                    <button type="button" onclick="closeModal('settingsModal'); openClearModal();" class="text-xs font-bold text-red-600 hover:underline">Clear Current Runsheet</button>
-                    <button type="button" onclick="saveSettings()" class="bg-gray-900 text-white font-bold text-sm px-4 py-2 rounded-xl">Save Settings</button>
+                    <button onclick="clearRunsheet(); closeModal('settingsModal');" class="text-xs font-bold text-red-600 hover:underline">Clear Current Runsheet</button>
+                    <button onclick="saveSettings()" class="bg-gray-900 text-white font-bold text-sm px-4 py-2 rounded-lg">Save Settings</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: Confirm Clear / New Runsheet -->
-    <div id="clearConfirmModal" class="no-print hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-            <h3 class="font-black text-lg text-gray-900 mb-1.5">Start a Fresh Runsheet?</h3>
-            <p class="text-xs text-gray-600 mb-4 leading-relaxed">
-                This will clear current trip times, odometer readings, drop entries, and attached photos. Your saved business directory and End of Day email address will remain saved.
-            </p>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeModal('clearConfirmModal')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs px-4 py-2.5 rounded-xl">Cancel</button>
-                <button type="button" onclick="confirmClearRunsheet()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl">Yes, Clear Run</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL: Photo Preview Lightbox -->
+    <!-- Photo Preview Lightbox Modal -->
     <div id="photoLightboxModal" class="no-print hidden fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4" onclick="closeModal('photoLightboxModal')">
         <div class="max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center px-4 py-3 border-b">
                 <span id="lightboxTitle" class="font-bold text-sm text-gray-900">Delivery Photo</span>
-                <button type="button" onclick="closeModal('photoLightboxModal')" class="text-gray-500 hover:text-black font-bold text-xl px-2">&times;</button>
+                <button onclick="closeModal('photoLightboxModal')" class="text-gray-500 hover:text-black font-bold text-xl px-2">&times;</button>
             </div>
             <div class="bg-black flex items-center justify-center max-h-[65vh] overflow-hidden">
                 <img id="lightboxImg" src="" alt="Drop Proof" class="max-h-[65vh] w-auto object-contain">
             </div>
             <div class="p-3 flex justify-between items-center bg-gray-50">
-                <button type="button" id="lightboxReplaceBtn" class="text-xs font-bold bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-xl">Retake / Replace</button>
-                <button type="button" id="lightboxDeleteBtn" class="text-xs font-bold bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-xl">Remove Photo</button>
+                <button id="lightboxReplaceBtn" class="text-xs font-bold bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-lg">Retake / Replace</button>
+                <button id="lightboxDeleteBtn" class="text-xs font-bold bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-lg">Remove Photo</button>
             </div>
         </div>
     </div>
@@ -440,6 +423,8 @@
         const BIZ_STORAGE_KEY = 'burson_businesses_v1';
         const SETTINGS_KEY = 'burson_settings_v1';
 
+        const DEFAULT_APPLE_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23dc2626'/%3E%3Ctext x='90' y='82' font-family='Arial,sans-serif' font-weight='900' font-size='38' fill='white' text-anchor='middle'%3EBURSON%3C/text%3E%3Ctext x='90' y='124' font-family='Arial,sans-serif' font-weight='700' font-size='22' fill='%23fecaca' text-anchor='middle'%3ERUNSHEET%3C/text%3E%3C/svg%3E";
+
         const DEFAULT_BUSINESSES = [
             "BURSONS",
             "BURSON AUTO PARTS BENALLA",
@@ -448,16 +433,13 @@
             "REPCO BENALLA",
             "SUPERCHEAP AUTO",
             "BENALLA AUTO ELECTRICAL",
-            "BENALLA MECHANICAL REPAIRS",
             "GOULBURN VALLEY AUTO",
             "WANGARATTA MOTOR GROUP"
         ];
 
-        let businesses = [];
-        let settings = { eodEmail: '', customIcon: '' };
-        let toastTimer = null;
+        let businesses = JSON.parse(localStorage.getItem(BIZ_STORAGE_KEY)) || [...DEFAULT_BUSINESSES];
+        let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { eodEmail: '', customIcon: '', rightLogo: '' };
 
-        // Core application state
         let state = {
             driverName: '',
             runDate: new Date().toISOString().split('T')[0],
@@ -482,48 +464,25 @@
             ]
         };
 
-        let pendingPhotoTarget = null; // { type: 'standard' | 'additional', index: number }
+        let pendingPhotoTarget = null;
         let activeComboInput = null;
 
-        /**
-         * Displays a non-blocking toast notification
-         */
-        function showToast(message, isError = false) {
-            const banner = document.getElementById('toastBanner');
-            const dot = document.getElementById('toastDot');
-            const text = document.getElementById('toastText');
-            text.textContent = message;
-            dot.className = isError ? 'w-2 h-2 rounded-full bg-red-400 shrink-0' : 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-            banner.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
-        }
-
-        /**
-         * Initializes saved businesses, settings, and runsheet state
-         */
         function init() {
-            try {
-                const savedBiz = JSON.parse(localStorage.getItem(BIZ_STORAGE_KEY));
-                businesses = Array.isArray(savedBiz) && savedBiz.length ? savedBiz : [...DEFAULT_BUSINESSES];
-            } catch (e) {
-                businesses = [...DEFAULT_BUSINESSES];
-            }
-
-            try {
-                const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-                if (savedSettings) settings = { ...settings, ...savedSettings };
-            } catch (e) {}
-
-            try {
-                const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                if (savedState) state = { ...state, ...savedState };
-            } catch (e) {
-                console.error('Could not restore saved runsheet state:', e);
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {
+                    console.error('Could not restore saved state', e);
+                }
             }
 
             if (settings.customIcon) {
                 applyCustomIcon(settings.customIcon);
+            }
+            if (settings.rightLogo) {
+                applyRightLogo(settings.rightLogo);
             }
 
             document.getElementById('driverName').value = state.driverName || '';
@@ -536,14 +495,10 @@
             document.getElementById('jabekStart').value = state.jabekStart || '';
             document.getElementById('jabekFinish').value = state.jabekFinish || '';
 
-            updateManualKmUI();
             renderAllDrops();
             updateStats();
         }
 
-        /**
-         * Persists current form inputs and drop arrays to localStorage
-         */
         function saveState() {
             state.driverName = document.getElementById('driverName').value;
             state.runDate = document.getElementById('runDate').value;
@@ -558,7 +513,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
-                showToast('Storage full: remove old photos or clear completed runs.', true);
+                alert('Storage full: please remove old photos or clear completed runs.');
             }
             updateStats();
         }
@@ -569,9 +524,6 @@
             renderPhotoGallery();
         }
 
-        /**
-         * Renders the 10 standard Burson delivery rows for both mobile cards and iPad/desktop table
-         */
         function renderStandardDrops() {
             const mobileContainer = document.getElementById('standardMobileCards');
             const desktopBody = document.getElementById('standardDesktopBody');
@@ -581,7 +533,6 @@
             state.standardDrops.forEach((drop, idx) => {
                 const hasPhoto = Boolean(drop.photo);
 
-                // Mobile Card (< 768px)
                 const card = document.createElement('div');
                 card.className = `border rounded-xl p-3.5 shadow-sm transition ${drop.del ? 'bg-green-50/50 border-green-300' : 'bg-white border-gray-200'}`;
                 card.innerHTML = `
@@ -602,11 +553,11 @@
                     <div class="grid grid-cols-2 gap-2.5 mb-2.5">
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">CTN</label>
-                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" data-type="standard" data-idx="${idx}" data-field="ctn" oninput="updateDropField('standard', ${idx}, 'ctn', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
+                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" oninput="updateDropField('standard', ${idx}, 'ctn', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">PLT / SKID</label>
-                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" data-type="standard" data-idx="${idx}" data-field="plt" oninput="updateDropField('standard', ${idx}, 'plt', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
+                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" oninput="updateDropField('standard', ${idx}, 'plt', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
                         </div>
                     </div>
                     <div class="space-y-2">
@@ -622,13 +573,12 @@
                 `;
                 mobileContainer.appendChild(card);
 
-                // Desktop / iPad Table Row (>= 768px)
                 const tr = document.createElement('tr');
                 tr.className = drop.del ? 'bg-green-50/40' : 'bg-white';
                 tr.innerHTML = `
                     <td class="border border-gray-300 p-2 text-center font-bold text-gray-600 bg-gray-50">${idx + 1}</td>
-                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" data-type="standard" data-idx="${idx}" data-field="ctn" oninput="updateDropField('standard', ${idx}, 'ctn', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
-                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" data-type="standard" data-idx="${idx}" data-field="plt" oninput="updateDropField('standard', ${idx}, 'plt', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
+                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" oninput="updateDropField('standard', ${idx}, 'ctn', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
+                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" oninput="updateDropField('standard', ${idx}, 'plt', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
                     <td class="border border-gray-300 p-1 text-center"><input type="checkbox" ${drop.del ? 'checked' : ''} onchange="updateDropField('standard', ${idx}, 'del', this.checked)" class="w-5 h-5 accent-red-600 cursor-pointer"></td>
                     <td class="border border-gray-300 p-1">${buildComboHtml('standard', idx, 'sender', drop.sender, 'Sender', true)}</td>
                     <td class="border border-gray-300 p-1">${buildComboHtml('standard', idx, 'receiver', drop.receiver, 'Receiver / Business', true)}</td>
@@ -640,27 +590,15 @@
             });
         }
 
-        /**
-         * Renders additional drop rows for both mobile cards and iPad/desktop table
-         */
         function renderAdditionalDrops() {
             const mobileContainer = document.getElementById('additionalMobileCards');
             const desktopBody = document.getElementById('additionalDesktopBody');
             mobileContainer.innerHTML = '';
             desktopBody.innerHTML = '';
 
-            if (state.additionalDrops.length === 0) {
-                mobileContainer.innerHTML = `<div class="border border-dashed border-gray-300 rounded-xl p-4 text-center text-xs text-gray-500">No additional drops added. Tap <strong>+ Add Drop</strong> above if needed.</div>`;
-                const emptyTr = document.createElement('tr');
-                emptyTr.innerHTML = `<td colspan="7" class="p-4 text-center text-xs text-gray-400 italic">No additional drops added. Click "+ Add Drop" above if needed.</td>`;
-                desktopBody.appendChild(emptyTr);
-                return;
-            }
-
             state.additionalDrops.forEach((drop, idx) => {
                 const hasPhoto = Boolean(drop.photo);
 
-                // Mobile Card (< 768px)
                 const card = document.createElement('div');
                 card.className = `border rounded-xl p-3.5 shadow-sm ${drop.del ? 'bg-green-50/50 border-green-300' : 'bg-white border-gray-200'}`;
                 card.innerHTML = `
@@ -682,11 +620,11 @@
                     <div class="grid grid-cols-2 gap-2.5 mb-2.5">
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">CTN</label>
-                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" data-type="additional" data-idx="${idx}" data-field="ctn" oninput="updateDropField('additional', ${idx}, 'ctn', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
+                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" oninput="updateDropField('additional', ${idx}, 'ctn', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">PLT / SKID</label>
-                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" data-type="additional" data-idx="${idx}" data-field="plt" oninput="updateDropField('additional', ${idx}, 'plt', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
+                            <input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" oninput="updateDropField('additional', ${idx}, 'plt', this.value)" class="w-full border border-gray-300 rounded-lg px-2.5 py-2" placeholder="0">
                         </div>
                     </div>
                     <div class="space-y-2">
@@ -702,12 +640,11 @@
                 `;
                 mobileContainer.appendChild(card);
 
-                // Desktop Table Row (>= 768px)
                 const tr = document.createElement('tr');
                 tr.className = drop.del ? 'bg-green-50/40' : 'bg-white';
                 tr.innerHTML = `
-                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" data-type="additional" data-idx="${idx}" data-field="ctn" oninput="updateDropField('additional', ${idx}, 'ctn', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
-                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" data-type="additional" data-idx="${idx}" data-field="plt" oninput="updateDropField('additional', ${idx}, 'plt', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
+                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.ctn)}" oninput="updateDropField('additional', ${idx}, 'ctn', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
+                    <td class="border border-gray-300 p-1"><input type="number" inputmode="numeric" value="${escapeHtml(drop.plt)}" oninput="updateDropField('additional', ${idx}, 'plt', this.value)" class="w-full border-0 p-1.5 focus:ring-1 focus:ring-red-500" placeholder="0"></td>
                     <td class="border border-gray-300 p-1 text-center"><input type="checkbox" ${drop.del ? 'checked' : ''} onchange="updateDropField('additional', ${idx}, 'del', this.checked)" class="w-5 h-5 accent-red-600 cursor-pointer"></td>
                     <td class="border border-gray-300 p-1">${buildComboHtml('additional', idx, 'sender', drop.sender, 'Sender', true)}</td>
                     <td class="border border-gray-300 p-1">${buildComboHtml('additional', idx, 'receiver', drop.receiver, 'Receiver', true)}</td>
@@ -754,7 +691,7 @@
                         onfocus="openComboDropdown(this)"
                         oninput="onComboInput(this)"
                         onblur="onComboBlur(this)"
-                        class="w-full pr-7 bg-transparent uppercase focus:outline-none focus:ring-1 focus:ring-red-500 ${borderCls}">
+                        class="w-full pr-7 bg-transparent focus:outline-none focus:ring-1 focus:ring-red-500 ${borderCls}">
                     <button type="button" onmousedown="event.preventDefault(); toggleComboFromArrow(this)"
                         class="no-print absolute right-1.5 text-gray-400 hover:text-gray-700 p-1" tabindex="-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -763,9 +700,6 @@
             `;
         }
 
-        /**
-         * Delivery Drop Photo Capture, Compression (max 900px JPEG), and Gallery
-         */
         function triggerDropPhoto(type, idx) {
             pendingPhotoTarget = { type, index: idx };
             const input = document.getElementById('dropPhotoInput');
@@ -804,7 +738,6 @@
                     list[pendingPhotoTarget.index].photo = compressedDataUrl;
                     saveState();
                     renderAllDrops();
-                    showToast('Delivery drop photo attached');
                 };
                 img.src = e.target.result;
             };
@@ -830,7 +763,6 @@
                 saveState();
                 renderAllDrops();
                 closeModal('photoLightboxModal');
-                showToast('Photo removed');
             };
 
             document.getElementById('photoLightboxModal').classList.remove('hidden');
@@ -873,9 +805,6 @@
             });
         }
 
-        /**
-         * Updates drop field and keeps mobile & desktop inputs synchronized in real time
-         */
         function updateDropField(type, idx, field, value) {
             const list = type === 'standard' ? state.standardDrops : state.additionalDrops;
             list[idx][field] = value;
@@ -905,9 +834,6 @@
             renderPhotoGallery();
         }
 
-        /**
-         * Searchable Business Dropdown Combo-Box Logic
-         */
         function toggleComboFromArrow(btn) {
             const input = btn.parentElement.querySelector('input');
             if (activeComboInput === input && !document.getElementById('comboDropdown').classList.contains('hidden')) {
@@ -1009,9 +935,6 @@
             activeComboInput = null;
         }
 
-        /**
-         * Business Directory Management
-         */
         function addBusinessName(name) {
             const clean = name.trim();
             if (!clean) return;
@@ -1035,7 +958,7 @@
                 row.className = 'flex justify-between items-center px-3 py-2.5 text-sm';
                 row.innerHTML = `
                     <span class="font-medium text-gray-800">${escapeHtml(biz)}</span>
-                    <button type="button" onclick="deleteBusiness(${idx})" class="text-xs font-bold text-red-600 hover:text-red-800 px-2 py-1">Remove</button>
+                    <button onclick="deleteBusiness(${idx})" class="text-xs font-bold text-red-600 hover:text-red-800 px-2 py-1">Remove</button>
                 `;
                 container.appendChild(row);
             });
@@ -1047,7 +970,6 @@
                 addBusinessName(input.value.trim().toUpperCase());
                 input.value = '';
                 renderBusinessDirectoryList();
-                showToast('Business added to directory');
             }
         }
 
@@ -1061,46 +983,23 @@
             businesses = [...DEFAULT_BUSINESSES];
             localStorage.setItem(BIZ_STORAGE_KEY, JSON.stringify(businesses));
             renderBusinessDirectoryList();
-            showToast('Business directory reset to defaults');
         }
 
-        /**
-         * Odometer Auto-Calculation & Manual Override
-         */
         function calculateKm() {
-            if (state.manualKm) {
-                saveState();
-                return;
-            }
             const start = parseFloat(document.getElementById('odoStart').value);
             const end = parseFloat(document.getElementById('odoEnd').value);
             const kmField = document.getElementById('kmTravelled');
 
             if (!isNaN(start) && !isNaN(end) && end >= start) {
                 kmField.value = (end - start).toFixed(1).replace(/\.0$/, '') + ' km';
+                state.manualKm = false;
             }
             saveState();
         }
 
         function manualKmOverride() {
             state.manualKm = true;
-            updateManualKmUI();
             saveState();
-        }
-
-        function resetKmAuto() {
-            state.manualKm = false;
-            updateManualKmUI();
-            calculateKm();
-        }
-
-        function updateManualKmUI() {
-            const btn = document.getElementById('resetKmBtn');
-            if (state.manualKm) {
-                btn.classList.remove('hidden');
-            } else {
-                btn.classList.add('hidden');
-            }
         }
 
         function updateStats() {
@@ -1129,9 +1028,186 @@
             document.getElementById('statKm').textContent = document.getElementById('kmTravelled').value || '0 km';
         }
 
-        /**
-         * END OF DAY: Export A4 PDF & Send via iOS Share Sheet or Pre-Addressed Email
-         */
+        function getCompletedDeliveriesList() {
+            const items = [];
+            state.standardDrops.forEach((d, i) => {
+                if (d.del || d.ctn || d.plt || d.receiver) {
+                    items.push({
+                        label: `Drop #${i + 1}`,
+                        ctn: d.ctn || '0',
+                        plt: d.plt || '0',
+                        del: d.del ? 'YES' : 'NO',
+                        sender: d.sender || 'BURSONS',
+                        receiver: d.receiver || '-'
+                    });
+                }
+            });
+            state.additionalDrops.forEach((d, i) => {
+                if (d.del || d.ctn || d.plt || d.sender || d.receiver) {
+                    items.push({
+                        label: `Extra #${i + 1}`,
+                        ctn: d.ctn || '0',
+                        plt: d.plt || '0',
+                        del: d.del ? 'YES' : 'NO',
+                        sender: d.sender || '-',
+                        receiver: d.receiver || '-'
+                    });
+                }
+            });
+            return items;
+        }
+
+        function buildDeliveriesSummaryText() {
+            const deliveries = getCompletedDeliveriesList();
+            if (deliveries.length === 0) {
+                return 'Deliveries Made: None recorded';
+            }
+            const lines = deliveries.map(d =>
+                `- ${d.label} [${d.del === 'YES' ? 'DELIVERED' : 'PENDING'}]: ${d.sender} -> ${d.receiver} (CTN: ${d.ctn}, PLT/SKID: ${d.plt})`
+            );
+            return `Deliveries Summary (${deliveries.length} stops):
+` + lines.join('
+');
+        }
+
+        function buildPdfSnapshotElement() {
+            const wrapper = document.createElement('div');
+            wrapper.style.padding = '16px';
+            wrapper.style.fontFamily = 'Arial, sans-serif';
+            wrapper.style.color = '#111827';
+            wrapper.style.background = '#ffffff';
+            wrapper.style.width = '760px';
+
+            const stdRows = state.standardDrops.map((d, i) => `
+                <tr>
+                    <td style="border:1px solid #9ca3af;padding:5px;text-align:center;font-weight:bold;">${i + 1}</td>
+                    <td style="border:1px solid #9ca3af;padding:5px;text-align:center;">${escapeHtml(d.ctn)}</td>
+                    <td style="border:1px solid #9ca3af;padding:5px;text-align:center;">${escapeHtml(d.plt)}</td>
+                    <td style="border:1px solid #9ca3af;padding:5px;text-align:center;font-weight:bold;">${d.del ? '✓' : ''}</td>
+                    <td style="border:1px solid #9ca3af;padding:5px;">${escapeHtml(d.sender)}</td>
+                    <td style="border:1px solid #9ca3af;padding:5px;">${escapeHtml(d.receiver)}</td>
+                </tr>
+            `).join('');
+
+            const addRows = state.additionalDrops
+                .filter(d => d.ctn || d.plt || d.del || d.sender || d.receiver)
+                .map(d => `
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:5px;text-align:center;">${escapeHtml(d.ctn)}</td>
+                        <td style="border:1px solid #9ca3af;padding:5px;text-align:center;">${escapeHtml(d.plt)}</td>
+                        <td style="border:1px solid #9ca3af;padding:5px;text-align:center;font-weight:bold;">${d.del ? '✓' : ''}</td>
+                        <td style="border:1px solid #9ca3af;padding:5px;">${escapeHtml(d.sender)}</td>
+                        <td style="border:1px solid #9ca3af;padding:5px;">${escapeHtml(d.receiver)}</td>
+                    </tr>
+                `).join('');
+
+            const attachedPhotos = [];
+            state.standardDrops.forEach((d, i) => {
+                if (d.photo) attachedPhotos.push({ title: `Drop #${i + 1} — ${d.receiver || 'Burson Drop'}`, photo: d.photo });
+            });
+            state.additionalDrops.forEach((d, i) => {
+                if (d.photo) attachedPhotos.push({ title: `Extra #${i + 1} — ${d.receiver || d.sender || 'Additional Drop'}`, photo: d.photo });
+            });
+
+            const photosHtml = attachedPhotos.length ? `
+                <div style="margin-top:16px;border-top:2px solid #e5e7eb;padding-top:10px;">
+                    <div style="font-size:12px;font-weight:bold;text-transform:uppercase;margin-bottom:8px;">Attached Delivery Photos</div>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                        ${attachedPhotos.map(p => `
+                            <div style="border:1px solid #d1d5db;border-radius:6px;overflow:hidden;">
+                                <img src="${p.photo}" style="width:100%;height:120px;object-fit:cover;display:block;">
+                                <div style="font-size:10px;font-weight:bold;padding:4px;">${escapeHtml(p.title)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const leftLogoPdf = settings.customIcon
+                ? `<img src="${settings.customIcon}" style="height:44px;width:44px;object-fit:contain;margin-right:10px;border-radius:6px;">`
+                : '';
+            const rightLogoPdf = settings.rightLogo
+                ? `<img src="${settings.rightLogo}" style="height:44px;max-width:110px;object-fit:contain;margin-left:10px;border-radius:6px;">`
+                : '';
+
+            wrapper.innerHTML = `
+                <div style="border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;align-items:center;">
+                        ${leftLogoPdf}
+                        <div>
+                            <div style="font-size:11px;font-weight:bold;color:#dc2626;letter-spacing:1px;">HEI-TANA FREIGHT</div>
+                            <div style="font-size:22px;font-weight:900;">BURSON AUTO PARTS — BENALLA</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;">
+                        <div style="font-size:12px;font-weight:bold;text-align:right;">END OF DAY RUNSHEET</div>
+                        ${rightLogoPdf}
+                    </div>
+                </div>
+
+                <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:6px;width:50%;"><strong>NAME:</strong> ${escapeHtml(state.driverName)}</td>
+                        <td style="border:1px solid #9ca3af;padding:6px;width:50%;"><strong>DATE:</strong> ${escapeHtml(state.runDate)} / 2026</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>START TIME:</strong> ${escapeHtml(state.startTime)}</td>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>FINISH TIME:</strong> ${escapeHtml(state.finishTime)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>ODOMETER START:</strong> ${escapeHtml(state.odoStart)}</td>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>ODOMETER END:</strong> ${escapeHtml(state.odoEnd)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>KM'S TRAVELLED:</strong> ${escapeHtml(state.kmTravelled)}</td>
+                        <td style="border:1px solid #9ca3af;padding:6px;"><strong>TOTALS:</strong> ${document.getElementById('statCtn').textContent} CTN | ${document.getElementById('statPlt').textContent} PLT/SKID | ${document.getElementById('statDel').textContent} DEL</td>
+                    </tr>
+                </table>
+
+                <div style="font-size:12px;font-weight:bold;text-transform:uppercase;margin-bottom:4px;">Burson Deliveries</div>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;">
+                    <thead>
+                        <tr style="background:#e5e7eb;">
+                            <th style="border:1px solid #9ca3af;padding:5px;width:32px;">#</th>
+                            <th style="border:1px solid #9ca3af;padding:5px;width:55px;">CTN</th>
+                            <th style="border:1px solid #9ca3af;padding:5px;width:70px;">PLT/SKID</th>
+                            <th style="border:1px solid #9ca3af;padding:5px;width:45px;">DEL</th>
+                            <th style="border:1px solid #9ca3af;padding:5px;text-align:left;">SENDER</th>
+                            <th style="border:1px solid #9ca3af;padding:5px;text-align:left;">RECEIVER</th>
+                        </tr>
+                    </thead>
+                    <tbody>${stdRows}</tbody>
+                </table>
+
+                ${addRows ? `
+                    <div style="font-size:12px;font-weight:bold;text-transform:uppercase;margin-bottom:4px;">Additional Drops</div>
+                    <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;">
+                        <thead>
+                            <tr style="background:#e5e7eb;">
+                                <th style="border:1px solid #9ca3af;padding:5px;width:55px;">CTN</th>
+                                <th style="border:1px solid #9ca3af;padding:5px;width:70px;">PLT/SKID</th>
+                                <th style="border:1px solid #9ca3af;padding:5px;width:45px;">DEL</th>
+                                <th style="border:1px solid #9ca3af;padding:5px;text-align:left;">SENDER</th>
+                                <th style="border:1px solid #9ca3af;padding:5px;text-align:left;">RECEIVER</th>
+                            </tr>
+                        </thead>
+                        <tbody>${addRows}</tbody>
+                    </table>
+                ` : ''}
+
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    <tr>
+                        <td style="border:1px solid #9ca3af;padding:6px;width:50%;"><strong>JABEK/OTHER START TIME:</strong> ${escapeHtml(state.jabekStart)}</td>
+                        <td style="border:1px solid #9ca3af;padding:6px;width:50%;"><strong>FINISH TIME:</strong> ${escapeHtml(state.jabekFinish)}</td>
+                    </tr>
+                </table>
+
+                ${photosHtml}
+            `;
+
+            return wrapper;
+        }
+
         function triggerEndOfDay() {
             document.getElementById('eodRecipientInput').value = settings.eodEmail || '';
             document.getElementById('eodStatusMsg').classList.add('hidden');
@@ -1141,11 +1217,12 @@
         async function executeEndOfDay() {
             const recipient = document.getElementById('eodRecipientInput').value.trim();
             if (!recipient) {
-                showToast('Please enter a recipient email address first.', true);
+                alert('Please enter an email address to send the End of Day runsheet to.');
                 document.getElementById('eodRecipientInput').focus();
                 return;
             }
 
+            saveState();
             settings.eodEmail = recipient;
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
@@ -1162,7 +1239,7 @@
             const bodyLines = [
                 `Hi,`,
                 ``,
-                `Please find attached the End of Day Burson Auto Parts Benalla runsheet.`,
+                `Please find the End of Day Burson Auto Parts Benalla runsheet summary below (and PDF attached):`,
                 ``,
                 `Driver: ${driver}`,
                 `Date: ${runDate}`,
@@ -1170,22 +1247,20 @@
                 `Odometer: ${state.odoStart || '-'} to ${state.odoEnd || '-'} (${state.kmTravelled || '0 km'})`,
                 `Total Cartons: ${document.getElementById('statCtn').textContent}`,
                 `Total Pallets/Skids: ${document.getElementById('statPlt').textContent}`,
+                `Deliveries Completed: ${document.getElementById('statDel').textContent}`,
+                ``,
+                buildDeliveriesSummaryText(),
                 ``,
                 `Regards,`,
                 `${driver}`
             ];
-            const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+            const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('
+'))}`;
 
-            const element = document.getElementById('runsheetContainer');
-            const noPrintEls = element.querySelectorAll('.no-print');
-            const mobileEls = element.querySelectorAll('.mobile-only');
-            const desktopEls = element.querySelectorAll('.desktop-table-view');
+            const snapshotEl = buildPdfSnapshotElement();
+            document.body.appendChild(snapshotEl);
 
             try {
-                noPrintEls.forEach(el => el.style.display = 'none');
-                mobileEls.forEach(el => el.style.display = 'none');
-                desktopEls.forEach(el => el.style.display = 'block');
-
                 const opt = {
                     margin: [8, 8, 8, 8],
                     filename: filename,
@@ -1195,22 +1270,19 @@
                 };
 
                 if (typeof html2pdf !== 'undefined') {
-                    const worker = html2pdf().set(opt).from(element);
-                    const pdfBlob = await worker.outputPdf('blob');
-
-                    noPrintEls.forEach(el => el.style.display = '');
-                    mobileEls.forEach(el => el.style.display = '');
-                    desktopEls.forEach(el => el.style.display = '');
+                    const pdfBlob = await html2pdf().set(opt).from(snapshotEl).outputPdf('blob');
+                    snapshotEl.remove();
 
                     const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
                     if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                        statusMsg.textContent = 'PDF ready! Opening share sheet to email directly...';
+                        statusMsg.textContent = 'PDF ready! Select Mail to send with PDF attached.';
                         statusMsg.classList.remove('hidden');
                         await navigator.share({
                             files: [pdfFile],
                             title: subject,
-                            text: bodyLines.join('\n')
+                            text: bodyLines.join('
+')
                         });
                     } else {
                         const url = URL.createObjectURL(pdfBlob);
@@ -1222,23 +1294,18 @@
                         a.remove();
                         setTimeout(() => URL.revokeObjectURL(url), 5000);
 
-                        statusMsg.textContent = `PDF saved as "${filename}". Opening email to ${recipient}...`;
+                        statusMsg.textContent = `PDF downloaded (${filename}). Opening email draft...`;
                         statusMsg.classList.remove('hidden');
                         window.location.href = mailtoUrl;
                     }
                 } else {
-                    noPrintEls.forEach(el => el.style.display = '');
-                    mobileEls.forEach(el => el.style.display = '');
-                    desktopEls.forEach(el => el.style.display = '');
+                    snapshotEl.remove();
                     window.print();
                     window.location.href = mailtoUrl;
                 }
             } catch (err) {
+                snapshotEl.remove();
                 console.error('End of Day PDF/Email error:', err);
-                noPrintEls.forEach(el => el.style.display = '');
-                mobileEls.forEach(el => el.style.display = '');
-                desktopEls.forEach(el => el.style.display = '');
-                window.print();
                 window.location.href = mailtoUrl;
             } finally {
                 btn.disabled = false;
@@ -1246,9 +1313,6 @@
             }
         }
 
-        /**
-         * Settings, Custom Home Screen App Icon, and New Runsheet Reset
-         */
         function openSettingsModal() {
             document.getElementById('settingsEodEmail').value = settings.eodEmail || '';
             document.getElementById('settingsModal').classList.remove('hidden');
@@ -1258,7 +1322,6 @@
             settings.eodEmail = document.getElementById('settingsEodEmail').value.trim();
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
             closeModal('settingsModal');
-            showToast('Settings saved');
         }
 
         function uploadCustomIcon(event) {
@@ -1266,38 +1329,68 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 180;
-                    canvas.height = 180;
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, 180, 180);
-                    ctx.drawImage(img, 0, 0, 180, 180);
-                    const resizedDataUrl = canvas.toDataURL('image/png');
-                    settings.customIcon = resizedDataUrl;
-                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-                    applyCustomIcon(resizedDataUrl);
-                    showToast('Custom app icon updated');
-                };
-                img.src = e.target.result;
+                settings.customIcon = e.target.result;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                applyCustomIcon(settings.customIcon);
             };
             reader.readAsDataURL(file);
         }
 
         function applyCustomIcon(dataUrl) {
-            document.getElementById('appleTouchIcon').href = dataUrl;
             const logoImg = document.getElementById('headerLogoPreview');
-            logoImg.src = dataUrl;
-            logoImg.classList.remove('hidden');
+            if (dataUrl) {
+                document.getElementById('appleTouchIcon').href = dataUrl;
+                logoImg.src = dataUrl;
+                logoImg.classList.remove('hidden');
+            } else {
+                document.getElementById('appleTouchIcon').href = DEFAULT_APPLE_ICON;
+                logoImg.src = '';
+                logoImg.classList.add('hidden');
+            }
         }
 
-        function openClearModal() {
-            document.getElementById('clearConfirmModal').classList.remove('hidden');
+        function removeLeftLogo() {
+            settings.customIcon = '';
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            applyCustomIcon('');
         }
 
-        function confirmClearRunsheet() {
+        function uploadRightLogo(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                settings.rightLogo = e.target.result;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                applyRightLogo(settings.rightLogo);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyRightLogo(dataUrl) {
+            const desktopImg = document.getElementById('headerRightLogoPreview');
+            const mobileImg = document.getElementById('rightLogoMobilePrint');
+            if (dataUrl) {
+                desktopImg.src = dataUrl;
+                desktopImg.classList.remove('hidden');
+                mobileImg.src = dataUrl;
+                mobileImg.classList.remove('hidden');
+            } else {
+                desktopImg.src = '';
+                desktopImg.classList.add('hidden');
+                mobileImg.src = '';
+                mobileImg.classList.add('hidden');
+            }
+        }
+
+        function removeRightLogo() {
+            settings.rightLogo = '';
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            applyRightLogo('');
+        }
+
+        function clearRunsheet() {
+            if (!confirm('Start a fresh runsheet? This clears current entries and photos (your saved business list, logos, and email address stay saved).')) return;
             const keptDriver = state.driverName;
             state = {
                 driverName: keptDriver,
@@ -1319,8 +1412,6 @@
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             init();
-            closeModal('clearConfirmModal');
-            showToast('Started fresh runsheet');
         }
 
         function closeModal(id) {
@@ -1342,7 +1433,7 @@
             }
         }, true);
 
-        window.addEventListener('DOMContentLoaded', init);
+        init();
     </script>
 </body>
 </html>
