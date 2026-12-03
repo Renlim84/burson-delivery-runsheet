@@ -1093,7 +1093,7 @@
       .print-manifest-table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
         font-size: 8.8pt;
       }
 
@@ -1144,7 +1144,7 @@
       }
 
       .print-signoff {
-        margin-top: 24px;
+        margin-top: 20px;
         display: flex;
         justify-content: space-between;
         gap: 30px;
@@ -1159,7 +1159,7 @@
       }
 
       .print-section-heading {
-        margin: 14px 0 6px;
+        margin: 10px 0 6px;
         padding: 5px 8px;
         background: #f1f5f9 !important;
         border-left: 4px solid #0f172a;
@@ -1168,6 +1168,7 @@
         text-transform: uppercase;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        break-after: avoid;
       }
 
       .print-section-heading.is-extra {
@@ -1176,10 +1177,10 @@
       }
 
       .print-extra-schedule-block {
-        margin-top: 18px;
-        padding-top: 12px;
-        border-top: 2px dashed #d97706;
-        break-inside: avoid-page;
+        margin-top: 12px;
+        padding-top: 8px;
+        border-top: 1.5px dashed #d97706;
+        break-inside: auto;
       }
 
       .print-extra-schedule-block.start-new-page {
@@ -1193,7 +1194,7 @@
         font-size: 9pt;
         font-weight: 700;
         color: #0f172a;
-        margin: -10px 0 14px;
+        margin: -6px 0 10px;
         padding: 4px 8px;
         background: #f8fafc !important;
         border: 1px solid #cbd5e1;
@@ -1285,7 +1286,7 @@
        ======================================================================== -->
   <main class="container no-print">
 
-    <!-- 1. RUNSHEET METADATA HEADER -->
+    <!-- 1. RUNSHEET METADATA HEADER (TOP) -->
     <section class="card" aria-label="Runsheet Details">
       <div class="card-header">
         <h2 class="card-title">
@@ -1297,7 +1298,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
             Sync Lists
           </button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnStampShiftEnd" title="Set Shift End to current time">
+          <button type="button" class="btn btn-outline btn-sm" data-stamp-shift-end title="Set Shift End to current time">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             Stamp Shift End Now
           </button>
@@ -1435,7 +1436,7 @@
             </div>
           </div>
 
-          <!-- Quantity & Freight Type (Cartons / Pallets / Oversized Pallets) -->
+          <!-- Quantity & Freight Type (Cartons / Pallets / Oversized Pallets / Skid / Length) -->
           <div class="field-group col-span-6">
             <label class="field-label" for="entryItems">Quantity &amp; Freight Type</label>
             <div class="combo-row">
@@ -1444,6 +1445,8 @@
                 <option value="Cartons">Cartons</option>
                 <option value="Pallets">Pallets</option>
                 <option value="Oversized Pallets">Oversized Pallets</option>
+                <option value="Skid">Skid</option>
+                <option value="Length">Length</option>
               </select>
             </div>
           </div>
@@ -1544,7 +1547,7 @@
               <th>#</th>
               <th>Time</th>
               <th>Sender &rarr; Receiver</th>
-              <th>Cartons / Pallets</th>
+              <th>Freight</th>
               <th>Status</th>
               <th>POD / Sign</th>
               <th>Notes</th>
@@ -1590,7 +1593,7 @@
               <th style="background:#78350f;">Time</th>
               <th style="background:#78350f;">Sender &rarr; Receiver</th>
               <th style="background:#78350f;">Reason / Type</th>
-              <th style="background:#78350f;">Cartons / Pallets</th>
+              <th style="background:#78350f;">Freight</th>
               <th style="background:#78350f;">Status</th>
               <th style="background:#78350f;">POD / Sign</th>
               <th style="background:#78350f;">Notes</th>
@@ -1606,6 +1609,34 @@
       <!-- Narrow Mobile Card Stack for Additional Deliveries -->
       <div class="mobile-cards" id="additionalMobileCards">
         <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- 4C. RUN / ROUTE NAME & SHIFT START / END (BOTTOM SECTION - SYNCED WITH TOP) -->
+    <section class="card" aria-label="Run Route and Shift Times">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Run / Route &amp; Shift Times
+        </h2>
+        <button type="button" class="btn btn-outline btn-sm" data-stamp-shift-end title="Set Shift End to current time">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Stamp Shift End Now
+        </button>
+      </div>
+      <div class="meta-grid">
+        <div class="field-group">
+          <label class="field-label" for="metaRouteBottom">Run / Route Name</label>
+          <input type="text" id="metaRouteBottom" class="input-control" placeholder="e.g. Metro North AM" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaStartBottom">Shift Start</label>
+          <input type="time" id="metaStartBottom" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaEndBottom">Shift End</label>
+          <input type="time" id="metaEndBottom" class="input-control" />
+        </div>
       </div>
     </section>
 
@@ -1626,7 +1657,7 @@
           </button>
 
           <label class="atl-toggle-label" style="padding:6px 11px; font-size:0.82rem;" title="Print Additional Deliveries on its own separate page in the PDF">
-            <input type="checkbox" id="printExtraSeparatePageCheck" checked />
+            <input type="checkbox" id="printExtraSeparatePageCheck" />
             <span>Print Additional Deliveries on separate page</span>
           </label>
 
@@ -1801,7 +1832,7 @@
   </div>
 
   <!-- Toast Container -->
-          <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer"></div>
 
   <!-- ========================================================================
        MODULAR APPLICATION JAVASCRIPT
@@ -2179,8 +2210,11 @@
           { id: 'metaDate', key: 'date' },
           { id: 'metaDriver', key: 'driver' },
           { id: 'metaRoute', key: 'route' },
+          { id: 'metaRouteBottom', key: 'route' },
           { id: 'metaStart', key: 'start' },
+          { id: 'metaStartBottom', key: 'start' },
           { id: 'metaEnd', key: 'end' },
+          { id: 'metaEndBottom', key: 'end' },
           { id: 'metaOdoStart', key: 'odoStart' },
           { id: 'metaOdoEnd', key: 'odoEnd' }
         ];
@@ -2191,6 +2225,13 @@
           el.value = appState.meta[key] ?? '';
           el.addEventListener('input', () => {
             appState.meta[key] = el.value;
+            // Keep mirrored top and bottom fields synchronized
+            fields.forEach((other) => {
+              if (other.key === key && other.id !== id) {
+                const otherEl = document.getElementById(other.id);
+                if (otherEl) otherEl.value = el.value;
+              }
+            });
             saveState();
             if (key === 'odoStart' || key === 'odoEnd') {
               updateOdometerDisplay();
@@ -2200,12 +2241,17 @@
 
         updateOdometerDisplay();
 
-        document.getElementById('btnStampShiftEnd').addEventListener('click', () => {
-          const nowTime = getNowTimeHHMM();
-          document.getElementById('metaEnd').value = nowTime;
-          appState.meta.end = nowTime;
-          saveState();
-          showToast(`Shift End stamped at ${nowTime}`);
+        document.querySelectorAll('[data-stamp-shift-end]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nowTime = getNowTimeHHMM();
+            const topEnd = document.getElementById('metaEnd');
+            const bottomEnd = document.getElementById('metaEndBottom');
+            if (topEnd) topEnd.value = nowTime;
+            if (bottomEnd) bottomEnd.value = nowTime;
+            appState.meta.end = nowTime;
+            saveState();
+            showToast(`Shift End stamped at ${nowTime}`);
+          });
         });
       }
 
@@ -2341,6 +2387,36 @@
                 }
               }
             })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          syncConfig.lastSynced = getNowTimeHHMM();
+          saveSyncConfig();
+          updateSyncStatusUI();
+          if (!silent) showToast('Pushed Senders & Receivers to Cloud!');
+        } catch (err) {
+          console.error(err);
+          if (!silent) showToast('Cloud push failed. Check Token & Gist ID.', 'err');
+        }
+      }
+
+      async function pullListsFromGist(silent = false) {
+        const token = (document.getElementById('syncGithubToken')?.value || syncConfig.token).trim();
+        const gistId = (document.getElementById('syncGistId')?.value || syncConfig.gistId).trim();
+        if (!token || !gistId) {
+          if (!silent) showToast('Enter both GitHub Token and Gist ID first.', 'warn');
+          return;
+        }
+        syncConfig.token = token;
+        syncConfig.gistId = gistId;
+        saveSyncConfig();
+
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
           });
 
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3030,6 +3106,8 @@
         if (shortLabel) {
           if (unit === 'Oversized Pallets') return `${qty} O/S Plt`;
           if (unit === 'Pallets') return `${qty} Plt`;
+          if (unit === 'Skid') return `${qty} Skid`;
+          if (unit === 'Length') return `${qty} Len`;
           return `${qty} Ctn`;
         }
         return `${qty} ${unit}`;
@@ -3039,22 +3117,33 @@
         let cartons = 0;
         let pallets = 0;
         let oversized = 0;
+        let skids = 0;
+        let lengths = 0;
+
         list.forEach((e) => {
           const qty = Number(e.items) || 0;
           const unit = e.unitType || 'Cartons';
           if (unit === 'Oversized Pallets') oversized += qty;
           else if (unit === 'Pallets') pallets += qty;
+          else if (unit === 'Skid') skids += qty;
+          else if (unit === 'Length') lengths += qty;
           else cartons += qty;
         });
+
         const parts = [];
-        if (cartons > 0 || (pallets === 0 && oversized === 0)) parts.push(`${cartons} cartons`);
+        if (cartons > 0 || (pallets === 0 && oversized === 0 && skids === 0 && lengths === 0)) parts.push(`${cartons} cartons`);
         if (pallets > 0) parts.push(`${pallets} pallets`);
         if (oversized > 0) parts.push(`${oversized} oversized pallets`);
+        if (skids > 0) parts.push(`${skids} skid`);
+        if (lengths > 0) parts.push(`${lengths} length`);
+
         return {
           cartons,
           pallets,
           oversized,
-          total: cartons + pallets + oversized,
+          skids,
+          lengths,
+          total: cartons + pallets + oversized + skids + lengths,
           text: parts.join(', ')
         };
       }
@@ -3115,7 +3204,10 @@
         document.getElementById('kpiAdditionalSub').textContent = `${addCompleted} completed`;
 
         document.getElementById('kpiTotalItems').textContent = String(freight.total);
-        document.getElementById('kpiFreightBreakdown').textContent = `${freight.cartons} ctn \u2022 ${freight.pallets} plt \u2022 ${freight.oversized} o/s`;
+        const kpiParts = [`${freight.cartons} ctn`, `${freight.pallets} plt`, `${freight.oversized} o/s`];
+        if (freight.skids > 0) kpiParts.push(`${freight.skids} skid`);
+        if (freight.lengths > 0) kpiParts.push(`${freight.lengths} len`);
+        document.getElementById('kpiFreightBreakdown').textContent = kpiParts.join(' • ');
 
         document.getElementById('kpiPods').textContent = String(podCount);
         document.getElementById('kpiCompletionPct').textContent = `${pct}% overall completed`;
@@ -3221,10 +3313,10 @@
         const addFreight = summarizeFreightUnits(allAdditional);
 
         document.getElementById('manifestCountBadge').textContent = String(allStandard.length);
-        document.getElementById('standardSubtotalText').textContent = `${allStandard.length} drops \u2022 ${stdFreight.text}`;
+        document.getElementById('standardSubtotalText').textContent = `${allStandard.length} drops • ${stdFreight.text}`;
 
         document.getElementById('additionalCountBadge').textContent = String(allAdditional.length);
-        document.getElementById('additionalSubtotalText').textContent = `${allAdditional.length} drops \u2022 ${addFreight.text}`;
+        document.getElementById('additionalSubtotalText').textContent = `${allAdditional.length} drops • ${addFreight.text}`;
 
         renderManifestSection({
           entries: allStandard.filter(matchesSearchAndFilter),
@@ -3392,7 +3484,8 @@
         }
 
         lines.push('====================================================');
-        return lines.join('\n');
+        return lines.join('
+');
       }
 
       function buildPrintSheetHtml() {
@@ -3476,7 +3569,7 @@
                 <th>#</th>
                 <th>Time</th>
                 <th>Sender &rarr; Receiver</th>
-                <th>Cartons / Pallets</th>
+                <th>Freight</th>
                 <th>Status</th>
                 <th>Signature / POD</th>
                 <th>Notes</th>
@@ -3486,10 +3579,10 @@
           </table>
           <div class="print-section-subtotal">Section 1 Subtotal: ${standardEntries.length} Standard Drops &bull; ${escapeHtml(stdFreight.text)}</div>
 
-          <!-- SECTION 2: SEPARATE ADDITIONAL / EXTRA DELIVERIES SCHEDULE -->
+          <!-- SECTION 2: ADDITIONAL / EXTRA DELIVERIES SCHEDULE -->
           <div class="print-extra-schedule-block ${extraOnSeparatePage ? 'start-new-page' : ''}">
             ${extraOnSeparatePage ? renderMiniHeader('Additional / Extra Deliveries Schedule') : ''}
-            <div class="print-section-heading is-extra">Section 2: Additional / Extra Deliveries Schedule (${additionalEntries.length} drops &bull; ${escapeHtml(addFreight.text)})</div>
+            <div class="print-section-heading is-extra">Section 2: Additional / Extra Deliveries (${additionalEntries.length} drops &bull; ${escapeHtml(addFreight.text)})</div>
             <table class="print-manifest-table">
               <thead>
                 <tr>
@@ -3497,7 +3590,7 @@
                   <th style="background:#78350f !important;">Time</th>
                   <th style="background:#78350f !important;">Sender &rarr; Receiver</th>
                   <th style="background:#78350f !important;">Reason / Charge Code</th>
-                  <th style="background:#78350f !important;">Cartons / Pallets</th>
+                  <th style="background:#78350f !important;">Freight</th>
                   <th style="background:#78350f !important;">Status</th>
                   <th style="background:#78350f !important;">Signature / POD</th>
                   <th style="background:#78350f !important;">Notes</th>
