@@ -1354,7 +1354,7 @@
       <div class="kpi-card kpi-green">
         <div class="kpi-label">Total Freight</div>
         <div class="kpi-value" id="kpiTotalItems">0</div>
-        <div class="kpi-sub" id="kpiFreightBreakdown">0 ctn &bull; 0 plt &bull; 0 o/s</div>
+        <div class="kpi-sub" id="kpiFreightBreakdown">0 ctn &bull; 0 plt &bull; 0 o/s &bull; 0 skid &bull; 0 len</div>
       </div>
       <div class="kpi-card kpi-purple">
         <div class="kpi-label">Photo PODs &amp; Signs</div>
@@ -1435,15 +1435,17 @@
             </div>
           </div>
 
-          <!-- Quantity & Freight Type (Cartons / Pallets / Oversized Pallets) -->
+          <!-- Quantity & Freight Type (Carton / Pallet / Oversized Pallet / Skid / Length) -->
           <div class="field-group col-span-6">
             <label class="field-label" for="entryItems">Quantity &amp; Freight Type</label>
             <div class="combo-row">
               <input type="number" id="entryItems" class="input-control" style="max-width:105px;" min="1" max="999" value="1" required />
               <select id="entryUnitType" class="input-control" aria-label="Freight Unit Type">
-                <option value="Cartons">Cartons</option>
-                <option value="Pallets">Pallets</option>
-                <option value="Oversized Pallets">Oversized Pallets</option>
+                <option value="Carton">Carton</option>
+                <option value="Pallet">Pallet</option>
+                <option value="Oversized Pallet">Oversized Pallet</option>
+                <option value="Skid">Skid</option>
+                <option value="Length">Length</option>
               </select>
             </div>
           </div>
@@ -1544,7 +1546,7 @@
               <th>#</th>
               <th>Time</th>
               <th>Sender &rarr; Receiver</th>
-              <th>Cartons / Pallets</th>
+              <th>Freight Qty &amp; Type</th>
               <th>Status</th>
               <th>POD / Sign</th>
               <th>Notes</th>
@@ -1590,7 +1592,7 @@
               <th style="background:#78350f;">Time</th>
               <th style="background:#78350f;">Sender &rarr; Receiver</th>
               <th style="background:#78350f;">Reason / Type</th>
-              <th style="background:#78350f;">Cartons / Pallets</th>
+              <th style="background:#78350f;">Freight Qty &amp; Type</th>
               <th style="background:#78350f;">Status</th>
               <th style="background:#78350f;">POD / Sign</th>
               <th style="background:#78350f;">Notes</th>
@@ -1606,6 +1608,38 @@
       <!-- Narrow Mobile Card Stack for Additional Deliveries -->
       <div class="mobile-cards" id="additionalMobileCards">
         <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- 4C. ADDITIONAL DELIVERIES RUN / ROUTE & SHIFT DETAILS -->
+    <section class="card additional-section-card" aria-label="Additional Deliveries Run and Shift Details">
+      <div class="card-header" style="border-bottom-color:#fde68a;">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Additional Deliveries Run &amp; Shift Details
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnStampAdditionalShiftStart" title="Set Additional Shift Start to current time">
+            Stamp Shift Start Now
+          </button>
+          <button type="button" class="btn btn-amber btn-sm" id="btnStampAdditionalShiftEnd" title="Set Additional Shift End to current time">
+            Stamp Shift End Now
+          </button>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalRoute">Additional Run / Route Name</label>
+          <input type="text" id="metaAdditionalRoute" class="input-control" placeholder="e.g. Metro North PM / Ad-Hoc Run" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalStart">Additional Shift Start</label>
+          <input type="time" id="metaAdditionalStart" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalEnd">Additional Shift End</label>
+          <input type="time" id="metaAdditionalEnd" class="input-control" />
+        </div>
       </div>
     </section>
 
@@ -1861,7 +1895,10 @@
           start: getNowTimeHHMM(),
           end: '',
           odoStart: '',
-          odoEnd: ''
+          odoEnd: '',
+          additionalRoute: '',
+          additionalStart: '',
+          additionalEnd: ''
         },
         lists: {
           senders: [...DEFAULT_SENDERS],
@@ -2182,7 +2219,10 @@
           { id: 'metaStart', key: 'start' },
           { id: 'metaEnd', key: 'end' },
           { id: 'metaOdoStart', key: 'odoStart' },
-          { id: 'metaOdoEnd', key: 'odoEnd' }
+          { id: 'metaOdoEnd', key: 'odoEnd' },
+          { id: 'metaAdditionalRoute', key: 'additionalRoute' },
+          { id: 'metaAdditionalStart', key: 'additionalStart' },
+          { id: 'metaAdditionalEnd', key: 'additionalEnd' }
         ];
 
         fields.forEach(({ id, key }) => {
@@ -2206,6 +2246,22 @@
           appState.meta.end = nowTime;
           saveState();
           showToast(`Shift End stamped at ${nowTime}`);
+        });
+
+        document.getElementById('btnStampAdditionalShiftStart').addEventListener('click', () => {
+          const nowTime = getNowTimeHHMM();
+          document.getElementById('metaAdditionalStart').value = nowTime;
+          appState.meta.additionalStart = nowTime;
+          saveState();
+          showToast(`Additional Shift Start stamped at ${nowTime}`);
+        });
+
+        document.getElementById('btnStampAdditionalShiftEnd').addEventListener('click', () => {
+          const nowTime = getNowTimeHHMM();
+          document.getElementById('metaAdditionalEnd').value = nowTime;
+          appState.meta.additionalEnd = nowTime;
+          saveState();
+          showToast(`Additional Shift End stamped at ${nowTime}`);
         });
       }
 
@@ -2836,7 +2892,7 @@
         document.getElementById('deliveryForm').reset();
         document.getElementById('editEntryId').value = '';
         document.getElementById('entryItems').value = '1';
-        document.getElementById('entryUnitType').value = 'Cartons';
+        document.getElementById('entryUnitType').value = 'Carton';
         document.getElementById('entryCategory').value = keepCategory ? prevCategory : 'standard';
         document.getElementById('entryReason').value = '';
         document.getElementById('entryAtlCheck').checked = false;
@@ -2868,7 +2924,8 @@
         document.getElementById('entrySender').value = entry.sender || '';
         document.getElementById('entryReceiver').value = entry.receiver || '';
         document.getElementById('entryItems').value = entry.items || 1;
-        document.getElementById('entryUnitType').value = entry.unitType || 'Cartons';
+        const legacyUnitMap = { 'Cartons': 'Carton', 'Pallets': 'Pallet', 'Oversized Pallets': 'Oversized Pallet' };
+        document.getElementById('entryUnitType').value = legacyUnitMap[entry.unitType] || entry.unitType || 'Carton';
         document.getElementById('entryStatus').value = entry.status || 'Delivered';
         document.getElementById('entryNotes').value = entry.notes || '';
         document.getElementById('entryAtlCheck').checked = Boolean(entry.atl);
@@ -2955,7 +3012,7 @@
           const sender = document.getElementById('entrySender').value.trim();
           const receiver = document.getElementById('entryReceiver').value.trim();
           const items = Math.max(1, parseInt(document.getElementById('entryItems').value, 10) || 1);
-          const unitType = document.getElementById('entryUnitType').value || 'Cartons';
+          const unitType = document.getElementById('entryUnitType').value || 'Carton';
           const status = document.getElementById('entryStatus').value;
           const notes = document.getElementById('entryNotes').value.trim();
           const atl = document.getElementById('entryAtlCheck').checked;
@@ -3024,12 +3081,24 @@
       /* ======================================================================
          11. MANIFEST RENDERING, FILTERS, KPI METRICS & LIGHTBOX
          ====================================================================== */
+      function normalizeFreightUnit(rawUnit) {
+        if (!rawUnit) return 'Carton';
+        if (rawUnit === 'Cartons' || rawUnit === 'Carton') return 'Carton';
+        if (rawUnit === 'Pallets' || rawUnit === 'Pallet') return 'Pallet';
+        if (rawUnit === 'Oversized Pallets' || rawUnit === 'Oversized Pallet') return 'Oversized Pallet';
+        if (rawUnit === 'Skids' || rawUnit === 'Skid') return 'Skid';
+        if (rawUnit === 'Lengths' || rawUnit === 'Length') return 'Length';
+        return rawUnit;
+      }
+
       function formatFreightQty(entry, shortLabel = false) {
         const qty = Number(entry.items) || 0;
-        const unit = entry.unitType || 'Cartons';
+        const unit = normalizeFreightUnit(entry.unitType);
         if (shortLabel) {
-          if (unit === 'Oversized Pallets') return `${qty} O/S Plt`;
-          if (unit === 'Pallets') return `${qty} Plt`;
+          if (unit === 'Oversized Pallet') return `${qty} O/S Plt`;
+          if (unit === 'Pallet') return `${qty} Plt`;
+          if (unit === 'Skid') return `${qty} Skid`;
+          if (unit === 'Length') return `${qty} Len`;
           return `${qty} Ctn`;
         }
         return `${qty} ${unit}`;
@@ -3039,22 +3108,30 @@
         let cartons = 0;
         let pallets = 0;
         let oversized = 0;
+        let skids = 0;
+        let lengths = 0;
         list.forEach((e) => {
           const qty = Number(e.items) || 0;
-          const unit = e.unitType || 'Cartons';
-          if (unit === 'Oversized Pallets') oversized += qty;
-          else if (unit === 'Pallets') pallets += qty;
+          const unit = normalizeFreightUnit(e.unitType);
+          if (unit === 'Oversized Pallet') oversized += qty;
+          else if (unit === 'Pallet') pallets += qty;
+          else if (unit === 'Skid') skids += qty;
+          else if (unit === 'Length') lengths += qty;
           else cartons += qty;
         });
         const parts = [];
-        if (cartons > 0 || (pallets === 0 && oversized === 0)) parts.push(`${cartons} cartons`);
-        if (pallets > 0) parts.push(`${pallets} pallets`);
-        if (oversized > 0) parts.push(`${oversized} oversized pallets`);
+        if (cartons > 0 || (pallets === 0 && oversized === 0 && skids === 0 && lengths === 0)) parts.push(`${cartons} carton`);
+        if (pallets > 0) parts.push(`${pallets} pallet`);
+        if (oversized > 0) parts.push(`${oversized} oversized pallet`);
+        if (skids > 0) parts.push(`${skids} skid`);
+        if (lengths > 0) parts.push(`${lengths} length`);
         return {
           cartons,
           pallets,
           oversized,
-          total: cartons + pallets + oversized,
+          skids,
+          lengths,
+          total: cartons + pallets + oversized + skids + lengths,
           text: parts.join(', ')
         };
       }
@@ -3115,7 +3192,7 @@
         document.getElementById('kpiAdditionalSub').textContent = `${addCompleted} completed`;
 
         document.getElementById('kpiTotalItems').textContent = String(freight.total);
-        document.getElementById('kpiFreightBreakdown').textContent = `${freight.cartons} ctn \u2022 ${freight.pallets} plt \u2022 ${freight.oversized} o/s`;
+        document.getElementById('kpiFreightBreakdown').textContent = `${freight.cartons} ctn \u2022 ${freight.pallets} plt \u2022 ${freight.oversized} o/s \u2022 ${freight.skids} skid \u2022 ${freight.lengths} len`;
 
         document.getElementById('kpiPods').textContent = String(podCount);
         document.getElementById('kpiCompletionPct').textContent = `${pct}% overall completed`;
@@ -3375,6 +3452,9 @@
 
         lines.push('');
         lines.push(`SECTION 2: ADDITIONAL / EXTRA DELIVERIES (${additionalEntries.length} drops, ${addFreight.text})`);
+        if (m.additionalRoute || m.additionalStart || m.additionalEnd) {
+          lines.push(`Additional Route/Run: ${m.additionalRoute || 'N/A'} | Additional Shift: ${m.additionalStart || '--:--'} to ${m.additionalEnd || '--:--'}`);
+        }
 
         if (additionalEntries.length === 0) {
           lines.push('  (None recorded)');
@@ -3476,7 +3556,7 @@
                 <th>#</th>
                 <th>Time</th>
                 <th>Sender &rarr; Receiver</th>
-                <th>Cartons / Pallets</th>
+                <th>Freight Qty &amp; Type</th>
                 <th>Status</th>
                 <th>Signature / POD</th>
                 <th>Notes</th>
@@ -3490,6 +3570,14 @@
           <div class="print-extra-schedule-block ${extraOnSeparatePage ? 'start-new-page' : ''}">
             ${extraOnSeparatePage ? renderMiniHeader('Additional / Extra Deliveries Schedule') : ''}
             <div class="print-section-heading is-extra">Section 2: Additional / Extra Deliveries Schedule (${additionalEntries.length} drops &bull; ${escapeHtml(addFreight.text)})</div>
+            ${(m.additionalRoute || m.additionalStart || m.additionalEnd) ? `
+              <table class="print-meta-table" style="margin-bottom:8px;">
+                <tr>
+                  <td><strong>Additional Route / Run:</strong> ${escapeHtml(m.additionalRoute || '—')}</td>
+                  <td><strong>Additional Shift:</strong> ${escapeHtml(m.additionalStart || '--:--')} &ndash; ${escapeHtml(m.additionalEnd || '--:--')}</td>
+                </tr>
+              </table>
+            ` : ''}
             <table class="print-manifest-table">
               <thead>
                 <tr>
@@ -3497,7 +3585,7 @@
                   <th style="background:#78350f !important;">Time</th>
                   <th style="background:#78350f !important;">Sender &rarr; Receiver</th>
                   <th style="background:#78350f !important;">Reason / Charge Code</th>
-                  <th style="background:#78350f !important;">Cartons / Pallets</th>
+                  <th style="background:#78350f !important;">Freight Qty &amp; Type</th>
                   <th style="background:#78350f !important;">Status</th>
                   <th style="background:#78350f !important;">Signature / POD</th>
                   <th style="background:#78350f !important;">Notes</th>
@@ -3638,6 +3726,8 @@
               appState.meta.date = getTodayISO();
               appState.meta.start = getNowTimeHHMM();
               appState.meta.end = '';
+              appState.meta.additionalStart = '';
+              appState.meta.additionalEnd = '';
               // Carry forward previous finish odometer as next day's start odometer if available
               appState.meta.odoStart = appState.meta.odoEnd || '';
               appState.meta.odoEnd = '';
