@@ -1,0 +1,3867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Delivery Runsheet & Manifest Pro</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (Zero external dependencies, offline-first)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --brand-blue: #1d4ed8;
+      --brand-blue-hover: #1e40af;
+      --brand-amber: #d97706;
+      --brand-amber-bg: #fef3c7;
+      --brand-amber-text: #92400e;
+      --status-delivered-bg: #dcfce7;
+      --status-delivered-text: #166534;
+      --status-delivered-border: #86efac;
+      --status-safe-bg: #dbeafe;
+      --status-safe-text: #1e40af;
+      --status-safe-border: #93c5fd;
+      --status-attempted-bg: #fef3c7;
+      --status-attempted-text: #92400e;
+      --status-attempted-border: #fcd34d;
+      --status-returned-bg: #fee2e2;
+      --status-returned-text: #991b1b;
+      --status-returned-border: #fca5a5;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. TOP BAR & DUAL CUSTOMIZABLE LOGOS
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--brand-amber);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      min-height: 52px;
+      min-width: 160px;
+      max-width: 240px;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .logo-slot:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #fbbf24;
+    }
+
+    .logo-slot img {
+      max-height: 40px;
+      max-width: 150px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #ffffff;
+      padding: 2px 6px;
+    }
+
+    .logo-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .logo-placeholder small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .logo-reset-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .header-title-block {
+      text-align: center;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .header-title-block h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .header-title-block .subtitle {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    /* ==========================================================================
+       3. MAIN CONTAINER & CARDS
+       ========================================================================== */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       4. RUNSHEET METADATA BAR
+       ========================================================================== */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    /* ==========================================================================
+       5. KPI SUMMARY STRIP
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--navy-800);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.kpi-blue { border-left-color: #2563eb; }
+    .kpi-card.kpi-green { border-left-color: #16a34a; }
+    .kpi-card.kpi-amber { border-left-color: #d97706; }
+    .kpi-card.kpi-purple { border-left-color: #7c3aed; }
+    .kpi-card.kpi-teal { border-left-color: #0d9488; }
+
+    .odo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 1.5px solid #99f6e4;
+      min-height: 44px;
+    }
+
+    .odo-pill.odo-warn {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .sync-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sync-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .sync-status-dot.connected { background: #10b981; }
+
+    /* ==========================================================================
+       6. QUICK-LOG ENTRY FORM & ADDITIONAL DELIVERIES STYLING
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .col-span-12 { grid-column: span 12; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-5 { grid-column: span 5; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-3 { grid-column: span 3; }
+
+    @media (max-width: 900px) {
+      .col-span-4, .col-span-3, .col-span-5 { grid-column: span 6; }
+    }
+
+    @media (max-width: 600px) {
+      .col-span-6, .col-span-4, .col-span-3, .col-span-5 { grid-column: span 12; }
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .additional-section-card {
+      border: 1.5px solid #fcd34d;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 65px);
+    }
+
+    .additional-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .reason-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+
+    .combo-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .combo-row .input-control {
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:hover { background: var(--brand-blue-hover); }
+
+    .btn-success {
+      background: #15803d;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+    }
+    .btn-success:hover { background: #166534; }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-dark {
+      background: var(--navy-800);
+      color: #ffffff;
+    }
+    .btn-dark:hover { background: var(--navy-900); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-800);
+      border: 1.5px solid var(--border-color);
+    }
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--navy-700);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: #dc2626;
+      border: 1.5px solid #fecaca;
+    }
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-icon-only {
+      min-width: 44px;
+      padding: 0 10px;
+    }
+
+    /* POD Photo & Signature Box */
+    .pod-box {
+      border: 1.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .photo-thumb-card {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--navy-700);
+      background: #000;
+    }
+
+    .photo-thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Signature Canvas */
+    .sig-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sig-canvas-container {
+      position: relative;
+      width: 100%;
+      height: 115px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .sig-canvas-container canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .sig-placeholder-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .atl-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .atl-toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand-blue);
+    }
+
+    /* ==========================================================================
+       7. FILTER BAR & RESPONSIVE MANIFEST TABLE / CARDS
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      min-height: 36px;
+    }
+
+    .filter-pill.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      border-color: var(--navy-900);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .search-box input {
+      padding-left: 36px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-delivered {
+      background: var(--status-delivered-bg);
+      color: var(--status-delivered-text);
+      border-color: var(--status-delivered-border);
+    }
+    .badge-safe {
+      background: var(--status-safe-bg);
+      color: var(--status-safe-text);
+      border-color: var(--status-safe-border);
+    }
+    .badge-attempted {
+      background: var(--status-attempted-bg);
+      color: var(--status-attempted-text);
+      border-color: var(--status-attempted-border);
+    }
+    .badge-returned {
+      background: var(--status-returned-bg);
+      color: var(--status-returned-text);
+      border-color: var(--status-returned-border);
+    }
+
+    /* Desktop / Tablet Table */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table.manifest-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    table.manifest-table th {
+      background: var(--navy-800);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      white-space: nowrap;
+    }
+
+    table.manifest-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    table.manifest-table tbody tr:nth-child(even) {
+      background: #fafbfc;
+    }
+
+    table.manifest-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--navy-900);
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .pod-indicators {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .table-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-color);
+      cursor: zoom-in;
+    }
+
+    .sig-mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--navy-800);
+    }
+
+    /* Mobile Card Stack View (< 768px) */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .delivery-mobile-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 767px) {
+      .table-responsive { display: none; }
+      .mobile-cards { display: flex; }
+    }
+
+    /* ==========================================================================
+       8. EOD EXPORT BAR
+       ========================================================================== */
+    .eod-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eod-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       9. MODALS & TOAST NOTIFICATIONS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--navy-900);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .modal-close {
+      color: #cbd5e1;
+      font-size: 1.5rem;
+      line-height: 1;
+      padding: 4px 8px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .list-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-left: 4px solid #10b981;
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.toast-warn { border-left-color: #f59e0b; }
+    .toast.toast-err { border-left-color: #ef4444; }
+
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       9B. ANIMATED DELIVERY TRUCK DRIVING ACROSS HEADER ROAD
+       ========================================================================== */
+    .header-road-strip {
+      position: relative;
+      width: 100%;
+      height: 30px;
+      margin-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .driving-truck {
+      position: absolute;
+      bottom: 2px;
+      left: -110px;
+      display: inline-flex;
+      align-items: center;
+      animation: driveAcrossScreen 16s linear infinite;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    @keyframes driveAcrossScreen {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(calc(100vw + 150px));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .driving-truck {
+        animation: none;
+        left: 20px;
+      }
+    }
+
+    /* ==========================================================================
+       10. DEDICATED PRINT / A4 MANIFEST STYLESHEET
+       ========================================================================== */
+    .print-only-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+
+      .no-print,
+      .app-header,
+      .container,
+      .modal-backdrop,
+      .toast-container {
+        display: none !important;
+      }
+
+      .print-only-sheet {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+
+      .print-logo {
+        max-height: 48px;
+        max-width: 170px;
+        object-fit: contain;
+      }
+
+      .print-title {
+        text-align: center;
+      }
+
+      .print-title h1 {
+        margin: 0;
+        font-size: 16pt;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .print-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+      }
+
+      .print-meta-table td {
+        border: 1px solid #94a3b8;
+        padding: 5px 8px;
+        font-size: 9.5pt;
+      }
+
+      .print-kpi-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .print-kpi-box {
+        flex: 1;
+        border: 1px solid #0f172a;
+        padding: 6px 10px;
+        text-align: center;
+        background: #f8fafc;
+      }
+
+      .print-manifest-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 8.8pt;
+      }
+
+      .print-manifest-table th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 6px;
+        border: 1px solid #0f172a;
+        text-align: left;
+      }
+
+      .print-manifest-table td {
+        border: 1px solid #94a3b8;
+        padding: 5px 6px;
+        vertical-align: top;
+      }
+
+      .print-sig-thumb {
+        max-height: 28px;
+        max-width: 90px;
+        display: block;
+      }
+
+      .print-pod-appendix {
+        page-break-before: always;
+      }
+
+      .print-pod-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .print-pod-item {
+        border: 1px solid #94a3b8;
+        padding: 6px;
+        text-align: center;
+        break-inside: avoid;
+      }
+
+      .print-pod-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        background: #f8fafc;
+      }
+
+      .print-signoff {
+        margin-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+        break-inside: avoid;
+      }
+
+      .print-signoff-box {
+        flex: 1;
+        border-top: 1px solid #0f172a;
+        padding-top: 6px;
+        font-size: 9pt;
+      }
+
+      .print-section-heading {
+        margin: 14px 0 6px;
+        padding: 5px 8px;
+        background: #f1f5f9 !important;
+        border-left: 4px solid #0f172a;
+        font-size: 10.5pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-section-heading.is-extra {
+        background: #fef3c7 !important;
+        border-left-color: #d97706;
+      }
+
+      .print-extra-schedule-block {
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 2px dashed #d97706;
+        break-inside: avoid-page;
+      }
+
+      .print-extra-schedule-block.start-new-page {
+        page-break-before: always;
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .print-section-subtotal {
+        text-align: right;
+        font-size: 9pt;
+        font-weight: 700;
+        color: #0f172a;
+        margin: -10px 0 14px;
+        padding: 4px 8px;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-section-subtotal.is-extra {
+        background: #fffbeb !important;
+        border-color: #fcd34d;
+        color: #92400e;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP HEADER WITH DUAL CUSTOMIZABLE LOGOS
+       ======================================================================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <!-- Left Logo: Carrier / Courier -->
+      <div class="logo-slot" id="carrierLogoSlot" role="button" tabindex="0" title="Click to upload Carrier / Courier Logo">
+        <input type="file" id="carrierLogoInput" accept="image/*" hidden />
+        <div id="carrierLogoContent" class="logo-placeholder">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          <div>
+            Carrier Logo
+            <small>Tap to upload</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Title -->
+      <div class="header-title-block">
+        <h1>Delivery Runsheet &amp; Manifest</h1>
+        <div class="subtitle">
+          <span class="offline-pill"><span class="offline-dot"></span> Offline Ready &bull; Auto-Saved</span>
+          <span id="storageMeterText">Storage: 0%</span>
+        </div>
+      </div>
+
+      <!-- Right Logo: Client / Burson Auto Parts -->
+      <div class="logo-slot" id="clientLogoSlot" role="button" tabindex="0" title="Click to upload Client / Account Logo">
+        <input type="file" id="clientLogoInput" accept="image/*" hidden />
+        <div id="clientLogoContent" class="logo-placeholder">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+          <div>
+            Client / Burson Logo
+            <small>Tap to upload</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Delivery Truck Driving Across Screen -->
+    <div class="header-road-strip" aria-hidden="true">
+      <div class="driving-truck">
+        <svg width="74" height="26" viewBox="0 0 96 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Speed lines -->
+          <line x1="0" y1="11" x2="10" y2="11" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="3" y1="17" x2="12" y2="17" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Cargo Box -->
+          <rect x="14" y="4" width="46" height="20" rx="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <rect x="14" y="13" width="46" height="4" fill="#d97706"/>
+          <text x="37" y="11.5" text-anchor="middle" fill="#0f172a" font-size="5.5" font-weight="800" font-family="sans-serif">EXPRESS</text>
+          <!-- Cab -->
+          <path d="M60 9H74L83 16.5V24H60V9Z" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+          <path d="M63 11.5H72.5L78.5 16.5H63V11.5Z" fill="#dbeafe"/>
+          <!-- Headlight beam -->
+          <polygon points="83,19 95,16 95,23 83,22" fill="#fde047" opacity="0.65"/>
+          <!-- Chassis & Wheels -->
+          <rect x="14" y="23" width="69" height="2.5" fill="#334155"/>
+          <circle cx="26" cy="27" r="4.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+          <circle cx="26" cy="27" r="1.6" fill="#94a3b8"/>
+          <circle cx="50" cy="27" r="4.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+          <circle cx="50" cy="27" r="1.6" fill="#94a3b8"/>
+          <circle cx="72" cy="27" r="4.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+          <circle cx="72" cy="27" r="1.6" fill="#94a3b8"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION WORKSPACE
+       ======================================================================== -->
+  <main class="container no-print">
+
+    <!-- 1. RUNSHEET METADATA HEADER -->
+    <section class="card" aria-label="Runsheet Details">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Run &amp; Odometer Details
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudSyncHeader" title="Sync Senders & Receivers across devices">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+            Sync Lists
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnStampShiftEnd" title="Set Shift End to current time">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Stamp Shift End Now
+          </button>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="field-group">
+          <label class="field-label" for="metaDate">Run Date</label>
+          <input type="date" id="metaDate" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaDriver">Driver Name</label>
+          <input type="text" id="metaDriver" class="input-control" placeholder="e.g. J. Smith" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaRoute">Run / Route Name</label>
+          <input type="text" id="metaRoute" class="input-control" placeholder="e.g. Metro North AM" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaStart">Shift Start</label>
+          <input type="time" id="metaStart" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaEnd">Shift End</label>
+          <input type="time" id="metaEnd" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaOdoStart">Start Odometer (km)</label>
+          <input type="number" id="metaOdoStart" class="input-control" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 142510" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaOdoEnd">Finish Odometer (km)</label>
+          <input type="number" id="metaOdoEnd" class="input-control" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 142648" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Calculated Distance</label>
+          <div class="odo-pill" id="metaTotalKmsBadge">Total KMs: —</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SUMMARY KPI STRIP -->
+    <section class="kpi-grid" aria-label="Runsheet Summary Metrics">
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Scheduled Drops</div>
+        <div class="kpi-value" id="kpiScheduledDrops">0</div>
+        <div class="kpi-sub" id="kpiScheduledSub">0 completed</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Additional Drops</div>
+        <div class="kpi-value" id="kpiAdditionalDrops">0</div>
+        <div class="kpi-sub" id="kpiAdditionalSub">Extra / ad-hoc drops</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Total Freight</div>
+        <div class="kpi-value" id="kpiTotalItems">0</div>
+        <div class="kpi-sub" id="kpiFreightBreakdown">0 ctn &bull; 0 plt &bull; 0 o/s &bull; 0 skid &bull; 0 len</div>
+      </div>
+      <div class="kpi-card kpi-purple">
+        <div class="kpi-label">Photo PODs &amp; Signs</div>
+        <div class="kpi-value" id="kpiPods">0</div>
+        <div class="kpi-sub" id="kpiCompletionPct">0% overall completed</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Total Distance</div>
+        <div class="kpi-value" id="kpiTotalKms">—</div>
+        <div class="kpi-sub" id="kpiOdoRangeSub">Enter start &amp; finish odo</div>
+      </div>
+    </section>
+
+    <!-- 3. QUICK-LOG DELIVERY ENTRY FORM -->
+    <section class="card" id="entryFormCard" aria-label="Log Delivery Entry">
+      <div class="card-header">
+        <h2 class="card-title" id="formHeading">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Quick-Log Delivery Stop
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnManageLists">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            + Manage Lists
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetForm">Clear Form</button>
+        </div>
+      </div>
+
+      <form id="deliveryForm" autocomplete="off">
+        <input type="hidden" id="editEntryId" value="" />
+
+        <div class="form-grid">
+          <!-- Drop Category & Additional Reason -->
+          <div class="field-group col-span-6">
+            <label class="field-label" for="entryCategory">Run Section / Drop Type *</label>
+            <select id="entryCategory" class="input-control">
+              <option value="standard">Standard Run Delivery (Scheduled)</option>
+              <option value="additional">Additional / Extra Delivery (Ad-Hoc / Unscheduled)</option>
+            </select>
+          </div>
+
+          <div class="field-group col-span-6" id="additionalReasonGroup" style="display:none;">
+            <label class="field-label" for="entryReason">Additional Drop Reason / Charge Code</label>
+            <input type="text" id="entryReason" list="additionalReasonList" class="input-control" placeholder="e.g. Hot-Shot / Urgent, Unscheduled Add-On..." />
+            <datalist id="additionalReasonList">
+              <option value="Hot-Shot / Urgent"></option>
+              <option value="Unscheduled Add-On"></option>
+              <option value="Backhaul / Return"></option>
+              <option value="Missed Freight Re-delivery"></option>
+              <option value="Extra Carton / Split"></option>
+            </datalist>
+          </div>
+
+          <!-- Sender (with datalist search/free-text + quick manage button) -->
+          <div class="field-group col-span-6">
+            <label class="field-label" for="entrySender">
+              <span>Sender / Pickup Branch *</span>
+              <span style="font-weight:500; text-transform:none; color:var(--text-light);">Select or type custom</span>
+            </label>
+            <div class="combo-row">
+              <input type="text" id="entrySender" list="senderDatalist" class="input-control" placeholder="Select or type Sender..." required />
+              <datalist id="senderDatalist"></datalist>
+              <button type="button" class="btn btn-outline btn-icon-only" data-manage-tab="senders" title="Add/Edit Senders">+</button>
+            </div>
+          </div>
+
+          <!-- Receiver (with datalist search/free-text + quick manage button) -->
+          <div class="field-group col-span-6">
+            <label class="field-label" for="entryReceiver">
+              <span>Receiver / Workshop Account *</span>
+              <span style="font-weight:500; text-transform:none; color:var(--text-light);">Select or type custom</span>
+            </label>
+            <div class="combo-row">
+              <input type="text" id="entryReceiver" list="receiverDatalist" class="input-control" placeholder="Select or type Receiver..." required />
+              <datalist id="receiverDatalist"></datalist>
+              <button type="button" class="btn btn-outline btn-icon-only" data-manage-tab="receivers" title="Add/Edit Receivers">+</button>
+            </div>
+          </div>
+
+          <!-- Quantity & Freight Type (Carton / Pallet / Oversized Pallet / Skid / Length) -->
+          <div class="field-group col-span-6">
+            <label class="field-label" for="entryItems">Quantity &amp; Freight Type</label>
+            <div class="combo-row">
+              <input type="number" id="entryItems" class="input-control" style="max-width:105px;" min="1" max="999" value="1" required />
+              <select id="entryUnitType" class="input-control" aria-label="Freight Unit Type">
+                <option value="Carton">Carton</option>
+                <option value="Pallet">Pallet</option>
+                <option value="Oversized Pallet">Oversized Pallet</option>
+                <option value="Skid">Skid</option>
+                <option value="Length">Length</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="field-group col-span-6">
+            <label class="field-label" for="entryStatus">Delivery Status</label>
+            <select id="entryStatus" class="input-control">
+              <option value="Delivered">Delivered (Signed / Handed Over)</option>
+              <option value="Left in Safe Place">Left in Safe Place (ATL)</option>
+              <option value="Attempted">Attempted (Card Left / Closed)</option>
+              <option value="Returned">Returned to Sender / Depot</option>
+            </select>
+          </div>
+
+          <!-- Delivery Notes -->
+          <div class="field-group col-span-12">
+            <label class="field-label" for="entryNotes">Delivery Notes / Safe Place Location / Receiver Name</label>
+            <input type="text" id="entryNotes" class="input-control" placeholder="e.g. Left at front counter with Dave, or Behind roller door..." />
+          </div>
+
+          <!-- Photo Proof of Delivery (POD) -->
+          <div class="field-group col-span-6">
+            <label class="field-label">Photo Proof of Delivery (POD)</label>
+            <div class="pod-box">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="file" id="podPhotoInput" accept="image/*" capture="environment" hidden />
+                <button type="button" class="btn btn-outline btn-sm" id="btnTriggerCamera">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  Take / Attach POD Photo
+                </button>
+                <span style="font-size:0.78rem; color:var(--text-light);">Auto-compressed for offline speed</span>
+              </div>
+              <div class="photo-preview-wrap" id="draftPhotoPreviewWrap"></div>
+            </div>
+          </div>
+
+          <!-- Receiver Signature Pad & ATL Toggle -->
+          <div class="field-group col-span-6">
+            <div class="field-label">
+              <span>Receiver Signature</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnClearSig" style="min-height:28px; padding:2px 8px; font-size:0.75rem;">Clear Signature</button>
+            </div>
+            <div class="sig-wrapper" id="sigPadWrapper">
+              <div class="sig-canvas-container" id="sigCanvasContainer">
+                <canvas id="signatureCanvas"></canvas>
+                <div class="sig-placeholder-text" id="sigPlaceholderText">Sign here with finger or stylus</div>
+              </div>
+            </div>
+            <label class="atl-toggle-label" style="margin-top:4px;">
+              <input type="checkbox" id="entryAtlCheck" />
+              <span>Authority to Leave (ATL) &mdash; No signature required</span>
+            </label>
+          </div>
+
+          <!-- Submit Button Row -->
+          <div class="col-span-12" style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitEntry">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Log Delivery Drop
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. LIVE RUNSHEET TABLE & MOBILE CARD LIST (STANDARD RUN) -->
+    <section class="card" aria-label="Standard Run Manifest Log">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          Standard Run Manifest (<span id="manifestCountBadge">0</span>)
+        </h2>
+        <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);" id="standardSubtotalText">0 drops &bull; 0 cartons</span>
+      </div>
+
+      <!-- Search & Status Filter Bar (Applies to both Standard & Additional sections) -->
+      <div class="toolbar">
+        <div class="filter-pills" id="statusFilterBar">
+          <button type="button" class="filter-pill active" data-filter="ALL">All</button>
+          <button type="button" class="filter-pill" data-filter="Delivered">Delivered</button>
+          <button type="button" class="filter-pill" data-filter="Left in Safe Place">Safe Place</button>
+          <button type="button" class="filter-pill" data-filter="Attempted">Attempted</button>
+          <button type="button" class="filter-pill" data-filter="Returned">Returned</button>
+        </div>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="search" id="searchManifestInput" class="input-control" placeholder="Search sender, receiver, reason, notes..." />
+        </div>
+      </div>
+
+      <!-- Desktop / iPad Table -->
+      <div class="table-responsive">
+        <table class="manifest-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Sender &rarr; Receiver</th>
+              <th>Freight Qty &amp; Type</th>
+              <th>Status</th>
+              <th>POD / Sign</th>
+              <th>Notes</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="manifestTableBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Narrow Mobile Card Stack -->
+      <div class="mobile-cards" id="manifestMobileCards">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- 4B. DEDICATED ADDITIONAL DELIVERIES SECTION (EXTRA / AD-HOC DROPS) -->
+    <section class="card additional-section-card" id="additionalDeliveriesSection" aria-label="Additional Deliveries Log">
+      <div class="card-header" style="border-bottom-color:#fde68a;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            Additional Deliveries (<span id="additionalCountBadge">0</span>)
+          </h2>
+          <span class="additional-badge">Extra / Ad-Hoc / Billable</span>
+          <span style="font-size:0.82rem; font-weight:700; color:#92400e;" id="additionalSubtotalText">0 drops &bull; 0 cartons</span>
+        </div>
+
+        <button type="button" class="btn btn-amber btn-sm" id="btnQuickLogAdditional">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          + Log Additional Delivery
+        </button>
+      </div>
+
+      <!-- Desktop / iPad Table for Additional Deliveries -->
+      <div class="table-responsive" style="border-color:#fde68a;">
+        <table class="manifest-table">
+          <thead>
+            <tr>
+              <th style="background:#78350f;">#</th>
+              <th style="background:#78350f;">Time</th>
+              <th style="background:#78350f;">Sender &rarr; Receiver</th>
+              <th style="background:#78350f;">Reason / Type</th>
+              <th style="background:#78350f;">Freight Qty &amp; Type</th>
+              <th style="background:#78350f;">Status</th>
+              <th style="background:#78350f;">POD / Sign</th>
+              <th style="background:#78350f;">Notes</th>
+              <th style="background:#78350f; text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="additionalTableBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Narrow Mobile Card Stack for Additional Deliveries -->
+      <div class="mobile-cards" id="additionalMobileCards">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- 4C. ADDITIONAL DELIVERIES RUN / ROUTE & SHIFT DETAILS -->
+    <section class="card additional-section-card" aria-label="Additional Deliveries Run and Shift Details">
+      <div class="card-header" style="border-bottom-color:#fde68a;">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Additional Deliveries Run &amp; Shift Details
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnStampAdditionalShiftStart" title="Set Additional Shift Start to current time">
+            Stamp Shift Start Now
+          </button>
+          <button type="button" class="btn btn-amber btn-sm" id="btnStampAdditionalShiftEnd" title="Set Additional Shift End to current time">
+            Stamp Shift End Now
+          </button>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalRoute">Additional Run / Route Name</label>
+          <input type="text" id="metaAdditionalRoute" class="input-control" placeholder="e.g. Metro North PM / Ad-Hoc Run" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalStart">Additional Shift Start</label>
+          <input type="time" id="metaAdditionalStart" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="metaAdditionalEnd">Additional Shift End</label>
+          <input type="time" id="metaAdditionalEnd" class="input-control" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. END-OF-DAY (EOD) EXPORT, BACKUP & NEW DAY WORKFLOW -->
+    <section class="card" aria-label="End of Day Reporting and Data Controls">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          End-of-Day (EOD) Reporting &amp; Manifest Archive
+        </h2>
+      </div>
+
+      <div class="eod-bar">
+        <div class="eod-group">
+          <button type="button" class="btn btn-primary" id="btnPrintPdf">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Generate EOD PDF / Print
+          </button>
+
+          <label class="atl-toggle-label" style="padding:6px 11px; font-size:0.82rem;" title="Print Additional Deliveries on its own separate page in the PDF">
+            <input type="checkbox" id="printExtraSeparatePageCheck" checked />
+            <span>Print Additional Deliveries on separate page</span>
+          </label>
+
+          <button type="button" class="btn btn-success" id="btnEmailEod">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Email EOD Summary
+          </button>
+
+          <button type="button" class="btn btn-outline" id="btnCopyReport">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy Report to Clipboard
+          </button>
+        </div>
+
+        <div class="eod-group">
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Export JSON</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnImportJson">Import JSON</button>
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+
+          <button type="button" class="btn btn-danger-outline btn-sm" id="btnStartNewDay">
+            Archive &amp; Start New Day
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       DEDICATED PRINT / A4 PDF VIEW (Visible only when printing)
+       ======================================================================== -->
+  <div class="print-only-sheet" id="printSheet"></div>
+
+  <!-- ========================================================================
+       MODAL 1: MANAGE SENDERS, RECEIVERS & CROSS-DEVICE CLOUD SYNC
+       ======================================================================== -->
+  <div class="modal-backdrop" id="manageListsModal" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="modal-dialog" style="max-width:680px;">
+      <div class="modal-header">
+        <h3 id="manageModalTitle">Manage Directories &amp; Cross-Device Sync</h3>
+        <button type="button" class="modal-close" data-close-modal="manageListsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border-light); padding-bottom:10px;">
+          <button type="button" class="filter-pill active" id="tabManageSenders">Senders / Branches</button>
+          <button type="button" class="filter-pill" id="tabManageReceivers">Receivers / Workshops</button>
+          <button type="button" class="filter-pill" id="tabManageSync">
+            <span class="sync-status-dot" id="syncTabDot" style="margin-right:4px;"></span>
+            Cross-Device Sync
+          </button>
+        </div>
+
+        <!-- Directory List Panel (Senders / Receivers) -->
+        <div id="manageDirectoryPanel" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newListItemInput" class="input-control" placeholder="Enter new business or branch name..." />
+            <button type="button" class="btn btn-primary" id="btnAddListItem">Add</button>
+          </div>
+
+          <div id="manageListContainer" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Cross-Device Cloud Sync Panel -->
+        <div id="manageSyncPanel" style="display:none; flex-direction:column; gap:14px;">
+          <!-- Option A: GitHub Gist Automatic Cloud Sync -->
+          <div class="sync-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="color:var(--navy-900); font-size:0.95rem;">1. GitHub Gist Cloud Sync (Automatic Multi-Device)</strong>
+              <span id="gistSyncStatusLabel" style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Not configured</span>
+            </div>
+            <p style="margin:0; font-size:0.82rem; color:var(--text-muted);">
+              Store your Senders, Receivers, and Driver Profile in a private GitHub Gist so any iPad, phone, or PC stays synced automatically.
+            </p>
+            <div class="form-grid" style="gap:10px;">
+              <div class="field-group col-span-6">
+                <label class="field-label" for="syncGithubToken">GitHub Personal Access Token (<code>gist</code> scope)</label>
+                <input type="password" id="syncGithubToken" class="input-control" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" />
+              </div>
+              <div class="field-group col-span-6">
+                <label class="field-label" for="syncGistId">Cloud Gist ID</label>
+                <input type="text" id="syncGistId" class="input-control" placeholder="Auto-filled on Create, or paste ID" />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <label class="atl-toggle-label" style="padding:6px 10px; font-size:0.82rem;">
+                <input type="checkbox" id="syncAutoCheck" />
+                <span>Auto-sync lists on startup &amp; edits</span>
+              </label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnCreateGist">Create New Cloud Gist</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPushGist">Push to Cloud</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnPullGist">Pull from Cloud</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border-light); padding-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopySetupCode">Copy Device Setup Code</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnPasteSetupCode">Paste Device Setup Code</button>
+            </div>
+          </div>
+
+          <!-- Option B: Instant Sync Link / Code (Zero Account Required) -->
+          <div class="sync-box">
+            <strong style="color:var(--navy-900); font-size:0.95rem;">2. Instant Sync Link or Code (No Account Required)</strong>
+            <p style="margin:0; font-size:0.82rem; color:var(--text-muted);">
+              Generate a direct link or text code containing your Senders &amp; Receivers lists. Open the link or paste the code on your other device to merge them instantly.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-dark btn-sm" id="btnCopySyncLink">Copy Sync Link (URL)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopySyncCode">Copy List Code</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="importSyncCodeInput" class="input-control" placeholder="Paste Sync Code or #sync= link from another device..." />
+              <button type="button" class="btn btn-primary btn-sm" id="btnApplySyncCode">Import</button>
+            </div>
+          </div>
+
+          <!-- Option C: JSON File Fallback -->
+          <div class="sync-box">
+            <strong style="color:var(--navy-900); font-size:0.95rem;">3. Lists File Backup (JSON)</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnExportListsJson">Export Lists JSON</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnImportListsJson">Import Lists JSON</button>
+              <input type="file" id="importListsJsonInput" accept="application/json,.json" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="btnRestoreDefaultLists">Restore Defaults</button>
+        <button type="button" class="btn btn-dark btn-sm" data-close-modal="manageListsModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: PHOTO LIGHTBOX VIEWER
+       ======================================================================== -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width:820px;">
+      <div class="modal-header">
+        <h3 id="lightboxTitle">Proof of Delivery Photo</h3>
+        <button type="button" class="modal-close" data-close-modal="lightboxModal">&times;</button>
+      </div>
+      <div class="modal-body" style="background:#0f172a; text-align:center;">
+        <img id="lightboxImage" class="lightbox-img" src="" alt="Proof of Delivery" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-dark btn-sm" data-close-modal="lightboxModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: CUSTOM CONFIRMATION DIALOG (Replaces browser confirm())
+       ======================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" data-close-modal="confirmModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0; color:var(--text-main);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="confirmModal">Cancel</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="confirmModalActionBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+          <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ========================================================================
+       MODULAR APPLICATION JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. STORAGE KEYS & DEFAULT DATA
+         ====================================================================== */
+      const STORAGE_KEY = 'burson_runsheet_pro_v1';
+      const SYNC_CONFIG_KEY = 'burson_runsheet_sync_cfg_v1';
+
+      const DEFAULT_SENDERS = [
+        'Burson Auto Parts - Main Branch',
+        'Burson Auto Parts - North Depot',
+        'Burson Auto Parts - Trade Hub',
+        'Burson Industrial & Tools',
+        'Precision Parts Warehouse'
+      ];
+
+      const DEFAULT_RECEIVERS = [
+        'Apex Automotive Repairs',
+        'Valley Mechanical & Tyres',
+        'Precision Euro Service Centre',
+        'K&M Fleet Maintenance',
+        'Highway Diesel & 4x4',
+        'City Brake & Clutch Specialists',
+        'Northside Auto Electrical'
+      ];
+
+      function getTodayISO() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        const local = new Date(now.getTime() - offset * 60000);
+        return local.toISOString().split('T')[0];
+      }
+
+      function getNowTimeHHMM() {
+        const now = new Date();
+        return now.toTimeString().slice(0, 5);
+      }
+
+      /* ======================================================================
+         2. APPLICATION STATE
+         ====================================================================== */
+      let appState = {
+        logos: {
+          carrier: null,
+          client: null
+        },
+        meta: {
+          date: getTodayISO(),
+          driver: '',
+          route: '',
+          start: getNowTimeHHMM(),
+          end: '',
+          odoStart: '',
+          odoEnd: '',
+          additionalRoute: '',
+          additionalStart: '',
+          additionalEnd: ''
+        },
+        lists: {
+          senders: [...DEFAULT_SENDERS],
+          receivers: [...DEFAULT_RECEIVERS]
+        },
+        entries: []
+      };
+
+      let syncConfig = {
+        token: '',
+        gistId: '',
+        autoSync: false,
+        lastSynced: ''
+      };
+
+      let currentFilter = 'ALL';
+      let currentSearch = '';
+      let activeManageTab = 'senders';
+      let draftPhotoDataUrl = null;
+      let confirmCallback = null;
+      let autoSyncDebounceTimer = null;
+
+      /* ======================================================================
+         3. PERSISTENCE ENGINE (localStorage with Quota Safety)
+         ====================================================================== */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            appState = {
+              logos: { ...appState.logos, ...(parsed.logos || {}) },
+              meta: { ...appState.meta, ...(parsed.meta || {}) },
+              lists: {
+                senders: Array.isArray(parsed.lists?.senders) ? parsed.lists.senders : [...DEFAULT_SENDERS],
+                receivers: Array.isArray(parsed.lists?.receivers) ? parsed.lists.receivers : [...DEFAULT_RECEIVERS]
+              },
+              entries: Array.isArray(parsed.entries) ? parsed.entries : []
+            };
+          }
+          const rawSync = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (rawSync) {
+            syncConfig = { ...syncConfig, ...JSON.parse(rawSync) };
+          }
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          showToast('Warning: Could not restore previous session.', 'warn');
+        }
+        updateStorageMeter();
+      }
+
+      function saveSyncConfig() {
+        try {
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+        } catch (_) {
+          // Ignore sync config persistence errors
+        }
+      }
+
+      function saveState(triggerListSync = false) {
+        try {
+          const serialized = JSON.stringify(appState);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          updateStorageMeter();
+          if (triggerListSync && syncConfig.autoSync && syncConfig.token && syncConfig.gistId) {
+            clearTimeout(autoSyncDebounceTimer);
+            autoSyncDebounceTimer = setTimeout(() => {
+              pushListsToGist(true);
+            }, 1500);
+          }
+          return true;
+        } catch (err) {
+          console.error('localStorage save failed:', err);
+          showToast('Storage quota full! Export JSON or remove old POD photos.', 'err');
+          return false;
+        }
+      }
+
+      function updateStorageMeter() {
+        try {
+          const usedBytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+          const approxQuota = 5 * 1024 * 1024; // 5 MB typical browser quota
+          const pct = Math.min(100, Math.round((usedBytes / approxQuota) * 100));
+          const meterEl = document.getElementById('storageMeterText');
+          if (meterEl) {
+            meterEl.textContent = `Storage: ${pct}% (${(usedBytes / 1024).toFixed(0)} KB)`;
+          }
+        } catch (_) {
+          // Ignore storage estimation errors
+        }
+      }
+
+      /* ======================================================================
+         4. TOAST NOTIFICATIONS & MODAL HELPERS
+         ====================================================================== */
+      function showToast(message, type = 'ok') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type === 'warn' ? ' toast-warn' : type === 'err' ? ' toast-err' : '');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm, actionLabel = 'Confirm') {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        const btn = document.getElementById('confirmModalActionBtn');
+        btn.textContent = actionLabel;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      /* ======================================================================
+         5. IMAGE COMPRESSION UTILITY (Client-Side Canvas JPEG <= 800px)
+         ====================================================================== */
+      function compressImageFile(file, maxDim = 800, quality = 0.7) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('File read error'));
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Image decode error'));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ======================================================================
+         6. DUAL CUSTOMIZABLE LOGOS (Carrier & Client)
+         ====================================================================== */
+      function renderLogos() {
+        const slots = [
+          {
+            key: 'carrier',
+            slotId: 'carrierLogoSlot',
+            contentId: 'carrierLogoContent',
+            label: 'Carrier Logo',
+            iconColor: '#fbbf24'
+          },
+          {
+            key: 'client',
+            slotId: 'clientLogoSlot',
+            contentId: 'clientLogoContent',
+            label: 'Client / Burson Logo',
+            iconColor: '#60a5fa'
+          }
+        ];
+
+        slots.forEach(({ key, slotId, contentId, label, iconColor }) => {
+          const slotEl = document.getElementById(slotId);
+          const contentEl = document.getElementById(contentId);
+          if (!slotEl || !contentEl) return;
+
+          const existingReset = slotEl.querySelector('.logo-reset-btn');
+          if (existingReset) existingReset.remove();
+
+          if (appState.logos[key]) {
+            contentEl.innerHTML = `<img src="${appState.logos[key]}" alt="${label}" />`;
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'logo-reset-btn';
+            resetBtn.title = `Remove ${label}`;
+            resetBtn.innerHTML = '&times;';
+            resetBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              appState.logos[key] = null;
+              saveState();
+              renderLogos();
+              showToast(`${label} removed.`);
+            });
+            slotEl.appendChild(resetBtn);
+          } else {
+            contentEl.innerHTML = `
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <div>
+                ${label}
+                <small>Tap to upload</small>
+              </div>
+            `;
+          }
+        });
+      }
+
+      function setupLogoUploaders() {
+        [
+          { key: 'carrier', slotId: 'carrierLogoSlot', inputId: 'carrierLogoInput', label: 'Carrier Logo' },
+          { key: 'client', slotId: 'clientLogoSlot', inputId: 'clientLogoInput', label: 'Client Logo' }
+        ].forEach(({ key, slotId, inputId, label }) => {
+          const slot = document.getElementById(slotId);
+          const input = document.getElementById(inputId);
+          slot.addEventListener('click', () => input.click());
+          slot.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              input.click();
+            }
+          });
+          input.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              appState.logos[key] = await compressImageFile(file, 420, 0.85);
+              saveState();
+              renderLogos();
+              showToast(`${label} updated!`);
+            } catch (_) {
+              showToast(`Could not load ${label}.`, 'err');
+            } finally {
+              input.value = '';
+            }
+          });
+        });
+      }
+
+      /* ======================================================================
+         7. METADATA & ODOMETER CALCULATION
+         ====================================================================== */
+      function getOdometerStats() {
+        const rawStart = String(appState.meta.odoStart ?? '').trim();
+        const rawEnd = String(appState.meta.odoEnd ?? '').trim();
+        const startNum = rawStart === '' ? NaN : Number(rawStart);
+        const endNum = rawEnd === '' ? NaN : Number(rawEnd);
+
+        if (!Number.isFinite(startNum) || !Number.isFinite(endNum)) {
+          return {
+            hasBoth: false,
+            valid: false,
+            distance: null,
+            formatted: '—',
+            rangeText: Number.isFinite(startNum)
+              ? `Start: ${startNum.toLocaleString()} km`
+              : 'Enter start & finish odo'
+          };
+        }
+
+        const diff = Math.round((endNum - startNum) * 10) / 10;
+        if (diff < 0) {
+          return {
+            hasBoth: true,
+            valid: false,
+            distance: diff,
+            formatted: 'Invalid (< 0)',
+            rangeText: `${startNum.toLocaleString()} → ${endNum.toLocaleString()} km`
+          };
+        }
+
+        return {
+          hasBoth: true,
+          valid: true,
+          distance: diff,
+          formatted: `${diff.toLocaleString()} km`,
+          rangeText: `${startNum.toLocaleString()} → ${endNum.toLocaleString()} km`
+        };
+      }
+
+      function updateOdometerDisplay() {
+        const stats = getOdometerStats();
+        const badge = document.getElementById('metaTotalKmsBadge');
+        const kpiVal = document.getElementById('kpiTotalKms');
+        const kpiSub = document.getElementById('kpiOdoRangeSub');
+
+        if (badge) {
+          if (stats.hasBoth && !stats.valid) {
+            badge.classList.add('odo-warn');
+            badge.textContent = 'Check Odo: Finish < Start';
+          } else {
+            badge.classList.remove('odo-warn');
+            badge.textContent = `Total KMs: ${stats.formatted}`;
+          }
+        }
+
+        if (kpiVal) {
+          kpiVal.textContent = stats.valid ? stats.formatted : (stats.hasBoth ? 'Check Odo' : '—');
+          kpiVal.style.color = (stats.hasBoth && !stats.valid) ? '#dc2626' : 'var(--navy-900)';
+        }
+        if (kpiSub) {
+          kpiSub.textContent = stats.rangeText;
+        }
+      }
+
+      function initMetadataBindings() {
+        const fields = [
+          { id: 'metaDate', key: 'date' },
+          { id: 'metaDriver', key: 'driver' },
+          { id: 'metaRoute', key: 'route' },
+          { id: 'metaStart', key: 'start' },
+          { id: 'metaEnd', key: 'end' },
+          { id: 'metaOdoStart', key: 'odoStart' },
+          { id: 'metaOdoEnd', key: 'odoEnd' },
+          { id: 'metaAdditionalRoute', key: 'additionalRoute' },
+          { id: 'metaAdditionalStart', key: 'additionalStart' },
+          { id: 'metaAdditionalEnd', key: 'additionalEnd' }
+        ];
+
+        fields.forEach(({ id, key }) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = appState.meta[key] ?? '';
+          el.addEventListener('input', () => {
+            appState.meta[key] = el.value;
+            saveState();
+            if (key === 'odoStart' || key === 'odoEnd') {
+              updateOdometerDisplay();
+            }
+          });
+        });
+
+        updateOdometerDisplay();
+
+        document.getElementById('btnStampShiftEnd').addEventListener('click', () => {
+          const nowTime = getNowTimeHHMM();
+          document.getElementById('metaEnd').value = nowTime;
+          appState.meta.end = nowTime;
+          saveState();
+          showToast(`Shift End stamped at ${nowTime}`);
+        });
+
+        document.getElementById('btnStampAdditionalShiftStart').addEventListener('click', () => {
+          const nowTime = getNowTimeHHMM();
+          document.getElementById('metaAdditionalStart').value = nowTime;
+          appState.meta.additionalStart = nowTime;
+          saveState();
+          showToast(`Additional Shift Start stamped at ${nowTime}`);
+        });
+
+        document.getElementById('btnStampAdditionalShiftEnd').addEventListener('click', () => {
+          const nowTime = getNowTimeHHMM();
+          document.getElementById('metaAdditionalEnd').value = nowTime;
+          appState.meta.additionalEnd = nowTime;
+          saveState();
+          showToast(`Additional Shift End stamped at ${nowTime}`);
+        });
+      }
+
+      /* ======================================================================
+         8. SENDERS & RECEIVERS LIST MANAGEMENT + CROSS-DEVICE CLOUD SYNC
+         ====================================================================== */
+      function renderDatalists() {
+        const senderListEl = document.getElementById('senderDatalist');
+        const receiverListEl = document.getElementById('receiverDatalist');
+
+        senderListEl.innerHTML = appState.lists.senders
+          .map((item) => `<option value="${escapeHtml(item)}"></option>`)
+          .join('');
+
+        receiverListEl.innerHTML = appState.lists.receivers
+          .map((item) => `<option value="${escapeHtml(item)}"></option>`)
+          .join('');
+      }
+
+      function mergeUniqueLists(existingArr, incomingArr) {
+        const set = new Set(existingArr.map((s) => s.trim()).filter(Boolean));
+        (incomingArr || []).forEach((item) => {
+          const clean = String(item || '').trim();
+          if (clean) set.add(clean);
+        });
+        return Array.from(set);
+      }
+
+      function updateSyncStatusUI() {
+        const dot = document.getElementById('syncTabDot');
+        const label = document.getElementById('gistSyncStatusLabel');
+        const isConfigured = Boolean(syncConfig.token && syncConfig.gistId);
+
+        if (dot) dot.classList.toggle('connected', isConfigured);
+        if (label) {
+          if (isConfigured) {
+            label.style.color = '#15803d';
+            label.textContent = syncConfig.lastSynced
+              ? `Connected (Last synced: ${syncConfig.lastSynced})`
+              : 'Connected to GitHub Gist';
+          } else {
+            label.style.color = 'var(--text-muted)';
+            label.textContent = 'Not configured';
+          }
+        }
+      }
+
+      async function createSyncGist() {
+        const token = document.getElementById('syncGithubToken').value.trim();
+        if (!token) {
+          showToast('Enter a GitHub Personal Access Token (gist scope) first.', 'warn');
+          return;
+        }
+        syncConfig.token = token;
+        saveSyncConfig();
+
+        try {
+          showToast('Creating private GitHub Gist...');
+          const payload = {
+            description: 'Delivery Runsheet & Manifest Pro - Shared Senders & Receivers Directory',
+            public: false,
+            files: {
+              'burson-runsheet-lists.json': {
+                content: JSON.stringify({
+                  updatedAt: new Date().toISOString(),
+                  lists: appState.lists,
+                  profile: {
+                    driver: appState.meta.driver || '',
+                    route: appState.meta.route || ''
+                  }
+                }, null, 2)
+              }
+            }
+          };
+
+          const res = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            throw new Error(`GitHub API error (${res.status})`);
+          }
+
+          const data = await res.json();
+          syncConfig.gistId = data.id;
+          syncConfig.lastSynced = getNowTimeHHMM();
+          document.getElementById('syncGistId').value = data.id;
+          saveSyncConfig();
+          updateSyncStatusUI();
+          showToast('Cloud Gist created! Copy Device Setup Code for your other devices.');
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to create Gist. Check token permissions (gist scope).', 'err');
+        }
+      }
+
+      function isOnlyDefaultLists() {
+        const curS = [...appState.lists.senders].sort().join('|');
+        const defS = [...DEFAULT_SENDERS].sort().join('|');
+        const curR = [...appState.lists.receivers].sort().join('|');
+        const defR = [...DEFAULT_RECEIVERS].sort().join('|');
+        return (appState.lists.senders.length === 0 && appState.lists.receivers.length === 0)
+          || (curS === defS && curR === defR);
+      }
+
+      async function pullListsFromGist(silent = false) {
+        const token = (document.getElementById('syncGithubToken')?.value || syncConfig.token).trim();
+        const gistId = (document.getElementById('syncGistId')?.value || syncConfig.gistId).trim();
+        if (!token || !gistId) {
+          if (!silent) showToast('Enter both GitHub Token and Gist ID first.', 'warn');
+          return null;
+        }
+        syncConfig.token = token;
+        syncConfig.gistId = gistId;
+        saveSyncConfig();
+
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const fileObj = data.files?.['burson-runsheet-lists.json'] || Object.values(data.files || {})[0];
+          if (!fileObj || !fileObj.content) throw new Error('Sync file not found in Gist');
+
+          const parsed = JSON.parse(fileObj.content);
+          const cloudSenders = Array.isArray(parsed.lists?.senders) ? parsed.lists.senders : [];
+          const cloudReceivers = Array.isArray(parsed.lists?.receivers) ? parsed.lists.receivers : [];
+
+          if (isOnlyDefaultLists() && (cloudSenders.length > 0 || cloudReceivers.length > 0)) {
+            appState.lists.senders = [...cloudSenders];
+            appState.lists.receivers = [...cloudReceivers];
+          } else {
+            appState.lists.senders = mergeUniqueLists(appState.lists.senders, cloudSenders);
+            appState.lists.receivers = mergeUniqueLists(appState.lists.receivers, cloudReceivers);
+          }
+
+          if (parsed.profile) {
+            if (!appState.meta.driver && parsed.profile.driver) appState.meta.driver = parsed.profile.driver;
+            if (!appState.meta.route && parsed.profile.route) appState.meta.route = parsed.profile.route;
+          }
+
+          syncConfig.lastSynced = getNowTimeHHMM();
+          saveSyncConfig();
+          saveState(false);
+          initMetadataBindings();
+          renderDatalists();
+          renderManageListModal();
+          updateSyncStatusUI();
+          if (!silent) showToast('Pulled & merged Senders & Receivers from Cloud!');
+          return parsed;
+        } catch (err) {
+          console.error(err);
+          if (!silent) showToast('Cloud pull failed. Verify Token & Gist ID.', 'err');
+          return null;
+        }
+      }
+
+      async function pushListsToGist(silent = false, allowEmptyPush = false) {
+        const token = (document.getElementById('syncGithubToken')?.value || syncConfig.token).trim();
+        const gistId = (document.getElementById('syncGistId')?.value || syncConfig.gistId).trim();
+        if (!token || !gistId) {
+          if (!silent) showToast('Enter both GitHub Token and Gist ID first.', 'warn');
+          return;
+        }
+        syncConfig.token = token;
+        syncConfig.gistId = gistId;
+        saveSyncConfig();
+
+        const isBlank = appState.lists.senders.length === 0 && appState.lists.receivers.length === 0;
+        if (isBlank && !allowEmptyPush) {
+          if (!silent) showToast('Blocked overwrite: local lists are empty. Pulling from cloud instead...', 'warn');
+          await pullListsFromGist(silent);
+          return;
+        }
+
+        try {
+          const existingCloud = await pullListsFromGist(true);
+          if (!existingCloud && !allowEmptyPush) {
+            if (!silent) showToast('Push aborted: could not verify existing Gist first.', 'err');
+            return;
+          }
+
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              files: {
+                'burson-runsheet-lists.json': {
+                  content: JSON.stringify({
+                    updatedAt: new Date().toISOString(),
+                    lists: appState.lists,
+                    profile: {
+                      driver: appState.meta.driver || '',
+                      route: appState.meta.route || ''
+                    }
+                  }, null, 2)
+                }
+              }
+            })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          syncConfig.lastSynced = getNowTimeHHMM();
+          saveSyncConfig();
+          updateSyncStatusUI();
+          if (!silent) showToast('Synced Senders & Receivers to Cloud!');
+        } catch (err) {
+          console.error(err);
+          if (!silent) showToast('Cloud push failed. Verify Token & Gist ID.', 'err');
+        }
+      }
+
+      function encodeUnicodeBase64(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function decodeUnicodeBase64(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function importSyncPayloadString(rawStr) {
+        let clean = String(rawStr || '').trim();
+        if (!clean) return false;
+        if (clean.includes('#sync=')) {
+          clean = clean.split('#sync=')[1].split('&')[0];
+        } else if (clean.startsWith('SYNC1:')) {
+          clean = clean.slice(6);
+        } else if (clean.startsWith('SETUP1:')) {
+          clean = clean.slice(7);
+        }
+
+        const decoded = decodeUnicodeBase64(clean);
+        if (decoded.type === 'GIST_SETUP' && decoded.token && decoded.gistId) {
+          syncConfig.token = decoded.token;
+          syncConfig.gistId = decoded.gistId;
+          syncConfig.autoSync = true;
+          saveSyncConfig();
+          document.getElementById('syncGithubToken').value = decoded.token;
+          document.getElementById('syncGistId').value = decoded.gistId;
+          document.getElementById('syncAutoCheck').checked = true;
+          updateSyncStatusUI();
+          pullListsFromGist(false);
+          return true;
+        }
+
+        if (decoded.lists) {
+          appState.lists.senders = mergeUniqueLists(appState.lists.senders, decoded.lists.senders);
+          appState.lists.receivers = mergeUniqueLists(appState.lists.receivers, decoded.lists.receivers);
+          saveState(true);
+          renderDatalists();
+          renderManageListModal();
+          showToast(`Imported ${appState.lists.senders.length} senders & ${appState.lists.receivers.length} receivers!`);
+          return true;
+        }
+        return false;
+      }
+
+      function checkUrlHashForSync() {
+        try {
+          if (window.location.hash && window.location.hash.includes('sync=')) {
+            const ok = importSyncPayloadString(window.location.hash);
+            if (ok) {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }
+        } catch (err) {
+          console.error('URL sync import error:', err);
+          showToast('Sync link was invalid or corrupted.', 'err');
+        }
+      }
+
+      function renderManageListModal() {
+        const container = document.getElementById('manageListContainer');
+        const dirPanel = document.getElementById('manageDirectoryPanel');
+        const syncPanel = document.getElementById('manageSyncPanel');
+        const restoreBtn = document.getElementById('btnRestoreDefaultLists');
+
+        document.getElementById('tabManageSenders').classList.toggle('active', activeManageTab === 'senders');
+        document.getElementById('tabManageReceivers').classList.toggle('active', activeManageTab === 'receivers');
+        document.getElementById('tabManageSync').classList.toggle('active', activeManageTab === 'sync');
+
+        if (activeManageTab === 'sync') {
+          dirPanel.style.display = 'none';
+          syncPanel.style.display = 'flex';
+          restoreBtn.style.display = 'none';
+          document.getElementById('syncGithubToken').value = syncConfig.token || '';
+          document.getElementById('syncGistId').value = syncConfig.gistId || '';
+          document.getElementById('syncAutoCheck').checked = Boolean(syncConfig.autoSync);
+          updateSyncStatusUI();
+          return;
+        }
+
+        dirPanel.style.display = 'flex';
+        syncPanel.style.display = 'none';
+        restoreBtn.style.display = 'inline-flex';
+
+        const items = appState.lists[activeManageTab] || [];
+
+        if (items.length === 0) {
+          container.innerHTML = `<p style="color:var(--text-light); text-align:center; padding:16px 0;">No saved items in this list yet.</p>`;
+          return;
+        }
+
+        container.innerHTML = items.map((name, idx) => `
+          <div class="list-item-row">
+            <span style="font-weight:600; color:var(--navy-900); word-break:break-word;">${escapeHtml(name)}</span>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn btn-outline btn-sm" data-use-item="${idx}">Select</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-del-item="${idx}">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-use-item]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-use-item'));
+            const val = appState.lists[activeManageTab][idx];
+            if (activeManageTab === 'senders') {
+              document.getElementById('entrySender').value = val;
+            } else {
+              document.getElementById('entryReceiver').value = val;
+            }
+            closeModal('manageListsModal');
+          });
+        });
+
+        container.querySelectorAll('[data-del-item]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-item'));
+            appState.lists[activeManageTab].splice(idx, 1);
+            saveState(true);
+            renderDatalists();
+            renderManageListModal();
+            showToast('Removed from list.');
+          });
+        });
+      }
+
+      function initManageListsModal() {
+        const openModal = (tab = 'senders') => {
+          activeManageTab = tab;
+          renderManageListModal();
+          document.getElementById('manageListsModal').classList.add('open');
+        };
+
+        document.getElementById('btnManageLists').addEventListener('click', () => openModal('senders'));
+        document.getElementById('btnOpenCloudSyncHeader').addEventListener('click', () => openModal('sync'));
+        document.querySelectorAll('[data-manage-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => openModal(btn.getAttribute('data-manage-tab')));
+        });
+
+        document.getElementById('tabManageSenders').addEventListener('click', () => {
+          activeManageTab = 'senders';
+          renderManageListModal();
+        });
+
+        document.getElementById('tabManageReceivers').addEventListener('click', () => {
+          activeManageTab = 'receivers';
+          renderManageListModal();
+        });
+
+        document.getElementById('tabManageSync').addEventListener('click', () => {
+          activeManageTab = 'sync';
+          renderManageListModal();
+        });
+
+        // Cloud Sync Controls
+        document.getElementById('syncGithubToken').addEventListener('input', (e) => {
+          syncConfig.token = e.target.value.trim();
+          saveSyncConfig();
+          updateSyncStatusUI();
+        });
+
+        document.getElementById('syncGistId').addEventListener('input', (e) => {
+          syncConfig.gistId = e.target.value.trim();
+          saveSyncConfig();
+          updateSyncStatusUI();
+        });
+
+        document.getElementById('syncAutoCheck').addEventListener('change', async (e) => {
+          syncConfig.autoSync = e.target.checked;
+          saveSyncConfig();
+          if (syncConfig.autoSync && syncConfig.token && syncConfig.gistId) {
+            await pullListsFromGist(false);
+          }
+        });
+
+        document.getElementById('btnCreateGist').addEventListener('click', createSyncGist);
+        document.getElementById('btnPushGist').addEventListener('click', () => pushListsToGist(false));
+        document.getElementById('btnPullGist').addEventListener('click', () => pullListsFromGist(false));
+
+        document.getElementById('btnCopySetupCode').addEventListener('click', () => {
+          if (!syncConfig.token || !syncConfig.gistId) {
+            showToast('Configure or Create a Cloud Gist first.', 'warn');
+            return;
+          }
+          const code = 'SETUP1:' + encodeUnicodeBase64({
+            type: 'GIST_SETUP',
+            token: syncConfig.token,
+            gistId: syncConfig.gistId
+          });
+          copyTextToClipboard(code, 'Device Setup Code copied! Paste it on your other device.');
+        });
+
+        document.getElementById('btnPasteSetupCode').addEventListener('click', () => {
+          const target = document.getElementById('importSyncCodeInput');
+          target.focus();
+          showToast('Paste your Device Setup Code into the Import box below and tap Import.');
+        });
+
+        document.getElementById('btnCopySyncLink').addEventListener('click', () => {
+          const payload = encodeUnicodeBase64({ lists: appState.lists });
+          const baseUrl = window.location.href.split('#')[0];
+          copyTextToClipboard(`${baseUrl}#sync=${payload}`, 'Sync Link copied! Open it on your other device.');
+        });
+
+        document.getElementById('btnCopySyncCode').addEventListener('click', () => {
+          const code = 'SYNC1:' + encodeUnicodeBase64({ lists: appState.lists });
+          copyTextToClipboard(code, 'List Sync Code copied! Paste it on your other device.');
+        });
+
+        document.getElementById('btnApplySyncCode').addEventListener('click', () => {
+          const input = document.getElementById('importSyncCodeInput');
+          try {
+            const ok = importSyncPayloadString(input.value);
+            if (ok) {
+              input.value = '';
+            } else {
+              showToast('Could not read sync code or link.', 'warn');
+            }
+          } catch (err) {
+            showToast('Invalid sync code format.', 'err');
+          }
+        });
+
+        document.getElementById('btnExportListsJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ lists: appState.lists }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `runsheet-senders-receivers-${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Senders & Receivers JSON exported.');
+        });
+
+        const listsJsonInput = document.getElementById('importListsJsonInput');
+        document.getElementById('btnImportListsJson').addEventListener('click', () => listsJsonInput.click());
+        listsJsonInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              const incoming = parsed.lists || parsed;
+              if (!Array.isArray(incoming.senders) && !Array.isArray(incoming.receivers)) {
+                throw new Error('No lists found');
+              }
+              appState.lists.senders = mergeUniqueLists(appState.lists.senders, incoming.senders);
+              appState.lists.receivers = mergeUniqueLists(appState.lists.receivers, incoming.receivers);
+              saveState(true);
+              renderDatalists();
+              renderManageListModal();
+              showToast('Senders & Receivers merged from JSON file!');
+            } catch (err) {
+              showToast('Invalid lists JSON file.', 'err');
+            } finally {
+              listsJsonInput.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Add & Restore handlers for Senders / Receivers directory lists
+        const addItemHandler = () => {
+          const input = document.getElementById('newListItemInput');
+          const val = input.value.trim();
+          if (!val || activeManageTab === 'sync') return;
+          if (!appState.lists[activeManageTab].includes(val)) {
+            appState.lists[activeManageTab].unshift(val);
+            saveState(true);
+            renderDatalists();
+            renderManageListModal();
+            showToast(`Added "${val}"`);
+          } else {
+            showToast('Item already exists in list.', 'warn');
+          }
+          input.value = '';
+        };
+
+        document.getElementById('btnAddListItem').addEventListener('click', addItemHandler);
+        document.getElementById('newListItemInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addItemHandler();
+          }
+        });
+
+        document.getElementById('btnRestoreDefaultLists').addEventListener('click', () => {
+          if (activeManageTab === 'senders') {
+            appState.lists.senders = mergeUniqueLists(appState.lists.senders, DEFAULT_SENDERS);
+          } else if (activeManageTab === 'receivers') {
+            appState.lists.receivers = mergeUniqueLists(appState.lists.receivers, DEFAULT_RECEIVERS);
+          }
+          saveState(true);
+          renderDatalists();
+          renderManageListModal();
+          showToast('Default entries restored & merged.');
+        });
+      }
+
+      /* ======================================================================
+         9. RESPONSIVE SIGNATURE PAD & DRAFT POD PHOTO PREVIEW
+         ====================================================================== */
+      const signaturePad = (() => {
+        let canvas = null;
+        let ctx = null;
+        let drawing = false;
+        let hasStrokes = false;
+
+        function init() {
+          canvas = document.getElementById('signatureCanvas');
+          if (!canvas) return;
+          ctx = canvas.getContext('2d');
+
+          const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            return {
+              x: touch.clientX - rect.left,
+              y: touch.clientY - rect.top
+            };
+          };
+
+          const startDraw = (e) => {
+            if (document.getElementById('entryAtlCheck')?.checked) return;
+            drawing = true;
+            hasStrokes = true;
+            const placeholder = document.getElementById('sigPlaceholderText');
+            if (placeholder) placeholder.style.display = 'none';
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+          };
+
+          const moveDraw = (e) => {
+            if (!drawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+          };
+
+          const endDraw = () => {
+            if (!drawing) return;
+            drawing = false;
+            ctx.closePath();
+          };
+
+          canvas.addEventListener('mousedown', startDraw);
+          canvas.addEventListener('mousemove', moveDraw);
+          window.addEventListener('mouseup', endDraw);
+
+          canvas.addEventListener('touchstart', startDraw, { passive: true });
+          canvas.addEventListener('touchmove', moveDraw, { passive: false });
+          canvas.addEventListener('touchend', endDraw);
+          window.addEventListener('resize', resize);
+        }
+
+        function resize() {
+          if (!canvas) init();
+          if (!canvas) return;
+          const container = document.getElementById('sigCanvasContainer');
+          if (!container) return;
+          const dpr = Math.max(1, window.devicePixelRatio || 1);
+          const width = container.clientWidth || 300;
+          const height = container.clientHeight || 115;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.scale(dpr, dpr);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = '#0f172a';
+        }
+
+        function clear() {
+          if (!canvas) init();
+          if (!canvas) return;
+          const dpr = Math.max(1, window.devicePixelRatio || 1);
+          ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+          hasStrokes = false;
+          const placeholder = document.getElementById('sigPlaceholderText');
+          if (placeholder) placeholder.style.display = 'flex';
+        }
+
+        function toDataURL() {
+          if (!canvas || !hasStrokes) return null;
+          return canvas.toDataURL('image/png');
+        }
+
+        function loadFromDataURL(dataUrl) {
+          resize();
+          clear();
+          if (!dataUrl || !canvas) return;
+          const img = new Image();
+          img.onload = () => {
+            const container = document.getElementById('sigCanvasContainer');
+            const w = container ? container.clientWidth : 300;
+            const h = container ? container.clientHeight : 115;
+            ctx.drawImage(img, 0, 0, w, h);
+            hasStrokes = true;
+            const placeholder = document.getElementById('sigPlaceholderText');
+            if (placeholder) placeholder.style.display = 'none';
+          };
+          img.src = dataUrl;
+        }
+
+        return { resize, clear, toDataURL, loadFromDataURL };
+      })();
+
+      function renderDraftPhotoPreview() {
+        const wrap = document.getElementById('draftPhotoPreviewWrap');
+        if (!wrap) return;
+        if (!draftPhotoDataUrl) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = `
+          <div class="photo-thumb-card">
+            <img src="${draftPhotoDataUrl}" alt="Draft POD Preview" id="draftPodPreviewImg" title="Tap to preview" />
+            <button type="button" class="photo-remove-btn" id="btnRemoveDraftPhoto" title="Remove photo">&times;</button>
+          </div>
+          <span style="font-size:0.8rem; color:#15803d; font-weight:700;">&#10003; POD Photo Ready</span>
+        `;
+        document.getElementById('draftPodPreviewImg').addEventListener('click', () => {
+          openLightbox(draftPhotoDataUrl, 'Draft Proof of Delivery Photo');
+        });
+        document.getElementById('btnRemoveDraftPhoto').addEventListener('click', () => {
+          draftPhotoDataUrl = null;
+          renderDraftPhotoPreview();
+        });
+      }
+
+      /* ======================================================================
+         10. DELIVERY FORM SUBMIT & EDIT HANDLERS
+         ====================================================================== */
+      function updateCategoryFormUI() {
+        const category = document.getElementById('entryCategory').value;
+        const reasonGroup = document.getElementById('additionalReasonGroup');
+        const formCard = document.getElementById('entryFormCard');
+        const isAdditional = category === 'additional';
+
+        reasonGroup.style.display = isAdditional ? 'flex' : 'none';
+        if (formCard) {
+          formCard.style.borderColor = isAdditional ? '#f59e0b' : 'var(--border-light)';
+          formCard.style.boxShadow = isAdditional ? '0 0 0 2px rgba(245, 158, 11, 0.18)' : 'var(--shadow-sm)';
+        }
+      }
+
+      function resetDeliveryForm(keepCategory = false) {
+        const prevCategory = document.getElementById('entryCategory').value;
+        document.getElementById('deliveryForm').reset();
+        document.getElementById('editEntryId').value = '';
+        document.getElementById('entryItems').value = '1';
+        document.getElementById('entryUnitType').value = 'Carton';
+        document.getElementById('entryCategory').value = keepCategory ? prevCategory : 'standard';
+        document.getElementById('entryReason').value = '';
+        document.getElementById('entryAtlCheck').checked = false;
+        document.getElementById('sigPadWrapper').style.opacity = '1';
+        document.getElementById('sigPadWrapper').style.pointerEvents = 'auto';
+
+        draftPhotoDataUrl = null;
+        renderDraftPhotoPreview();
+        signaturePad.clear();
+        updateCategoryFormUI();
+
+        document.getElementById('formHeading').innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Quick-Log Delivery Stop
+        `;
+        document.getElementById('btnSubmitEntry').innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Log Delivery Drop
+        `;
+      }
+
+      function startEditEntry(entryId) {
+        const entry = appState.entries.find((item) => item.id === entryId);
+        if (!entry) return;
+
+        document.getElementById('editEntryId').value = entry.id;
+        document.getElementById('entryCategory').value = entry.category === 'additional' ? 'additional' : 'standard';
+        document.getElementById('entryReason').value = entry.reason || '';
+        document.getElementById('entrySender').value = entry.sender || '';
+        document.getElementById('entryReceiver').value = entry.receiver || '';
+        document.getElementById('entryItems').value = entry.items || 1;
+        const legacyUnitMap = { 'Cartons': 'Carton', 'Pallets': 'Pallet', 'Oversized Pallets': 'Oversized Pallet' };
+        document.getElementById('entryUnitType').value = legacyUnitMap[entry.unitType] || entry.unitType || 'Carton';
+        document.getElementById('entryStatus').value = entry.status || 'Delivered';
+        document.getElementById('entryNotes').value = entry.notes || '';
+        document.getElementById('entryAtlCheck').checked = Boolean(entry.atl);
+
+        const sigWrap = document.getElementById('sigPadWrapper');
+        sigWrap.style.opacity = entry.atl ? '0.45' : '1';
+        sigWrap.style.pointerEvents = entry.atl ? 'none' : 'auto';
+
+        draftPhotoDataUrl = entry.photo || null;
+        renderDraftPhotoPreview();
+        signaturePad.loadFromDataURL(entry.signature || null);
+        updateCategoryFormUI();
+
+        document.getElementById('formHeading').innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          Editing Drop &mdash; ${escapeHtml(entry.receiver)}
+        `;
+        document.getElementById('btnSubmitEntry').innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Update Delivery Drop
+        `;
+
+        document.getElementById('entryFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function initEntryForm() {
+        const categorySelect = document.getElementById('entryCategory');
+        categorySelect.addEventListener('change', updateCategoryFormUI);
+
+        document.getElementById('btnQuickLogAdditional').addEventListener('click', () => {
+          resetDeliveryForm(false);
+          categorySelect.value = 'additional';
+          updateCategoryFormUI();
+          document.getElementById('entryFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('entryReason').focus();
+          showToast('Switched form to Additional / Extra Delivery.');
+        });
+
+        const photoInput = document.getElementById('podPhotoInput');
+        document.getElementById('btnTriggerCamera').addEventListener('click', () => photoInput.click());
+        photoInput.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            draftPhotoDataUrl = await compressImageFile(file, 800, 0.7);
+            renderDraftPhotoPreview();
+            showToast('POD photo attached & compressed.');
+          } catch (_) {
+            showToast('Could not process POD photo.', 'err');
+          } finally {
+            photoInput.value = '';
+          }
+        });
+
+        document.getElementById('btnClearSig').addEventListener('click', () => {
+          signaturePad.clear();
+        });
+
+        document.getElementById('entryAtlCheck').addEventListener('change', (e) => {
+          const isAtl = e.target.checked;
+          const sigWrap = document.getElementById('sigPadWrapper');
+          sigWrap.style.opacity = isAtl ? '0.45' : '1';
+          sigWrap.style.pointerEvents = isAtl ? 'none' : 'auto';
+          if (isAtl) {
+            signaturePad.clear();
+            const statusEl = document.getElementById('entryStatus');
+            if (statusEl.value === 'Delivered') {
+              statusEl.value = 'Left in Safe Place';
+            }
+          }
+        });
+
+        document.getElementById('btnResetForm').addEventListener('click', () => {
+          resetDeliveryForm(false);
+          showToast('Entry form cleared.');
+        });
+
+        document.getElementById('deliveryForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const editId = document.getElementById('editEntryId').value;
+          const category = document.getElementById('entryCategory').value === 'additional' ? 'additional' : 'standard';
+          const reason = category === 'additional' ? document.getElementById('entryReason').value.trim() : '';
+          const sender = document.getElementById('entrySender').value.trim();
+          const receiver = document.getElementById('entryReceiver').value.trim();
+          const items = Math.max(1, parseInt(document.getElementById('entryItems').value, 10) || 1);
+          const unitType = document.getElementById('entryUnitType').value || 'Carton';
+          const status = document.getElementById('entryStatus').value;
+          const notes = document.getElementById('entryNotes').value.trim();
+          const atl = document.getElementById('entryAtlCheck').checked;
+          const signature = atl ? null : signaturePad.toDataURL();
+
+          if (!sender || !receiver) {
+            showToast('Please enter Sender and Receiver.', 'warn');
+            return;
+          }
+
+          let listsUpdated = false;
+          if (!appState.lists.senders.includes(sender)) {
+            appState.lists.senders.unshift(sender);
+            listsUpdated = true;
+          }
+          if (!appState.lists.receivers.includes(receiver)) {
+            appState.lists.receivers.unshift(receiver);
+            listsUpdated = true;
+          }
+
+          if (editId) {
+            const idx = appState.entries.findIndex((item) => item.id === editId);
+            if (idx !== -1) {
+              appState.entries[idx] = {
+                ...appState.entries[idx],
+                category,
+                reason,
+                sender,
+                receiver,
+                items,
+                unitType,
+                status,
+                notes,
+                atl,
+                photo: draftPhotoDataUrl,
+                signature
+              };
+            }
+            showToast(`Updated drop for ${receiver}.`);
+          } else {
+            const newEntry = {
+              id: 'drop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              timestamp: getNowTimeHHMM(),
+              category,
+              reason,
+              sender,
+              receiver,
+              items,
+              unitType,
+              status,
+              notes,
+              atl,
+              photo: draftPhotoDataUrl,
+              signature
+            };
+            appState.entries.push(newEntry);
+            showToast(category === 'additional' ? `Logged Additional Drop for ${receiver}!` : `Logged Drop for ${receiver}!`);
+          }
+
+          saveState(listsUpdated);
+          resetDeliveryForm(false);
+          renderAll();
+        });
+      }
+
+      /* ======================================================================
+         11. MANIFEST RENDERING, FILTERS, KPI METRICS & LIGHTBOX
+         ====================================================================== */
+      function normalizeFreightUnit(rawUnit) {
+        if (!rawUnit) return 'Carton';
+        if (rawUnit === 'Cartons' || rawUnit === 'Carton') return 'Carton';
+        if (rawUnit === 'Pallets' || rawUnit === 'Pallet') return 'Pallet';
+        if (rawUnit === 'Oversized Pallets' || rawUnit === 'Oversized Pallet') return 'Oversized Pallet';
+        if (rawUnit === 'Skids' || rawUnit === 'Skid') return 'Skid';
+        if (rawUnit === 'Lengths' || rawUnit === 'Length') return 'Length';
+        return rawUnit;
+      }
+
+      function formatFreightQty(entry, shortLabel = false) {
+        const qty = Number(entry.items) || 0;
+        const unit = normalizeFreightUnit(entry.unitType);
+        if (shortLabel) {
+          if (unit === 'Oversized Pallet') return `${qty} O/S Plt`;
+          if (unit === 'Pallet') return `${qty} Plt`;
+          if (unit === 'Skid') return `${qty} Skid`;
+          if (unit === 'Length') return `${qty} Len`;
+          return `${qty} Ctn`;
+        }
+        return `${qty} ${unit}`;
+      }
+
+      function summarizeFreightUnits(list) {
+        let cartons = 0;
+        let pallets = 0;
+        let oversized = 0;
+        let skids = 0;
+        let lengths = 0;
+        list.forEach((e) => {
+          const qty = Number(e.items) || 0;
+          const unit = normalizeFreightUnit(e.unitType);
+          if (unit === 'Oversized Pallet') oversized += qty;
+          else if (unit === 'Pallet') pallets += qty;
+          else if (unit === 'Skid') skids += qty;
+          else if (unit === 'Length') lengths += qty;
+          else cartons += qty;
+        });
+        const parts = [];
+        if (cartons > 0 || (pallets === 0 && oversized === 0 && skids === 0 && lengths === 0)) parts.push(`${cartons} carton`);
+        if (pallets > 0) parts.push(`${pallets} pallet`);
+        if (oversized > 0) parts.push(`${oversized} oversized pallet`);
+        if (skids > 0) parts.push(`${skids} skid`);
+        if (lengths > 0) parts.push(`${lengths} length`);
+        return {
+          cartons,
+          pallets,
+          oversized,
+          skids,
+          lengths,
+          total: cartons + pallets + oversized + skids + lengths,
+          text: parts.join(', ')
+        };
+      }
+
+      function getStatusBadgeHtml(status) {
+        if (status === 'Delivered') {
+          return `<span class="badge badge-delivered">&#10003; Delivered</span>`;
+        }
+        if (status === 'Left in Safe Place') {
+          return `<span class="badge badge-safe">&#9679; Safe Place</span>`;
+        }
+        if (status === 'Attempted') {
+          return `<span class="badge badge-attempted">&#9888; Attempted</span>`;
+        }
+        return `<span class="badge badge-returned">&#8617; Returned</span>`;
+      }
+
+      function openLightbox(src, title) {
+        const img = document.getElementById('lightboxImage');
+        const titleEl = document.getElementById('lightboxTitle');
+        if (!img || !titleEl) return;
+        img.src = src;
+        titleEl.textContent = title || 'Proof of Delivery';
+        document.getElementById('lightboxModal').classList.add('open');
+      }
+
+      function matchesSearchAndFilter(entry) {
+        if (currentFilter !== 'ALL' && entry.status !== currentFilter) return false;
+        if (!currentSearch) return true;
+        const q = currentSearch.toLowerCase();
+        return (
+          (entry.sender || '').toLowerCase().includes(q) ||
+          (entry.receiver || '').toLowerCase().includes(q) ||
+          (entry.reason || '').toLowerCase().includes(q) ||
+          (entry.notes || '').toLowerCase().includes(q) ||
+          (entry.status || '').toLowerCase().includes(q)
+        );
+      }
+
+      function renderKPIs() {
+        const standardEntries = appState.entries.filter((e) => e.category !== 'additional');
+        const additionalEntries = appState.entries.filter((e) => e.category === 'additional');
+
+        const isCompleted = (e) => e.status === 'Delivered' || e.status === 'Left in Safe Place';
+        const stdCompleted = standardEntries.filter(isCompleted).length;
+        const addCompleted = additionalEntries.filter(isCompleted).length;
+        const totalDrops = appState.entries.length;
+        const totalCompleted = stdCompleted + addCompleted;
+        const pct = totalDrops > 0 ? Math.round((totalCompleted / totalDrops) * 100) : 0;
+
+        const freight = summarizeFreightUnits(appState.entries);
+        const podCount = appState.entries.filter((e) => Boolean(e.photo) || Boolean(e.signature) || Boolean(e.atl)).length;
+
+        document.getElementById('kpiScheduledDrops').textContent = String(standardEntries.length);
+        document.getElementById('kpiScheduledSub').textContent = `${stdCompleted} completed`;
+
+        document.getElementById('kpiAdditionalDrops').textContent = String(additionalEntries.length);
+        document.getElementById('kpiAdditionalSub').textContent = `${addCompleted} completed`;
+
+        document.getElementById('kpiTotalItems').textContent = String(freight.total);
+        document.getElementById('kpiFreightBreakdown').textContent = `${freight.cartons} ctn \u2022 ${freight.pallets} plt \u2022 ${freight.oversized} o/s \u2022 ${freight.skids} skid \u2022 ${freight.lengths} len`;
+
+        document.getElementById('kpiPods').textContent = String(podCount);
+        document.getElementById('kpiCompletionPct').textContent = `${pct}% overall completed`;
+
+        updateOdometerDisplay();
+      }
+
+      function buildPodIndicatorsHtml(entry) {
+        const parts = [];
+        if (entry.photo) {
+          parts.push(`<img src="${entry.photo}" class="table-thumb" data-lightbox-src="${entry.photo}" data-lightbox-title="POD Photo - ${escapeHtml(entry.receiver)}" alt="POD" title="Tap to enlarge POD photo" />`);
+        }
+        if (entry.signature) {
+          parts.push(`<span class="sig-mini-badge" data-lightbox-src="${entry.signature}" data-lightbox-title="Signature - ${escapeHtml(entry.receiver)}" style="cursor:zoom-in;" title="Tap to view signature">&#9998; Signed</span>`);
+        } else if (entry.atl) {
+          parts.push(`<span class="sig-mini-badge" style="background:#dbeafe; color:#1e40af; border-color:#93c5fd;">ATL</span>`);
+        }
+        if (parts.length === 0) {
+          return `<span style="color:var(--text-light); font-size:0.8rem;">&mdash;</span>`;
+        }
+        return `<div class="pod-indicators">${parts.join('')}</div>`;
+      }
+
+      function renderManifestSection({ entries, tableBodyId, mobileCardsId, isAdditional }) {
+        const tbody = document.getElementById(tableBodyId);
+        const mobileWrap = document.getElementById(mobileCardsId);
+        const colSpan = isAdditional ? 9 : 8;
+
+        if (entries.length === 0) {
+          const emptyMsg = isAdditional
+            ? 'No additional / extra deliveries logged yet. Tap "+ Log Additional Delivery" above to record an ad-hoc stop.'
+            : 'No standard run deliveries match the current filter.';
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:24px; color:var(--text-light);">${emptyMsg}</td></tr>`;
+          mobileWrap.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-light); border:1px dashed var(--border-color); border-radius:var(--radius-md);">${emptyMsg}</div>`;
+          return;
+        }
+
+        tbody.innerHTML = entries.map((entry, idx) => {
+          const toggleLabel = isAdditional ? '&rarr; Run' : '+ Extra';
+          const toggleTitle = isAdditional ? 'Move back to Standard Run' : 'Move to Additional Deliveries';
+          return `
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+              <td style="white-space:nowrap; font-weight:600;">${escapeHtml(entry.timestamp || '')}</td>
+              <td>
+                <div style="font-weight:700; color:var(--navy-900);">${escapeHtml(entry.receiver)}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">From: ${escapeHtml(entry.sender)}</div>
+              </td>
+              ${isAdditional ? `<td>${entry.reason ? `<span class="reason-pill">${escapeHtml(entry.reason)}</span>` : '<span style="color:var(--text-light); font-size:0.8rem;">Ad-hoc</span>'}</td>` : ''}
+              <td style="font-weight:700; white-space:nowrap;">${escapeHtml(formatFreightQty(entry))}</td>
+              <td>${getStatusBadgeHtml(entry.status)}</td>
+              <td>${buildPodIndicatorsHtml(entry)}</td>
+              <td style="max-width:220px; font-size:0.84rem; color:var(--text-muted);">${escapeHtml(entry.notes || '—')}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <div style="display:inline-flex; gap:5px;">
+                  <button type="button" class="btn btn-outline btn-sm" data-toggle-cat="${entry.id}" title="${toggleTitle}">${toggleLabel}</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-id="${entry.id}">Edit</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" data-del-id="${entry.id}">Del</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        mobileWrap.innerHTML = entries.map((entry, idx) => {
+          const toggleLabel = isAdditional ? '&rarr; Move to Run' : '+ Move to Extra';
+          return `
+            <div class="delivery-mobile-card" style="${isAdditional ? 'border-color:#f59e0b;' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <span style="font-weight:800; color:var(--text-muted); margin-right:6px;">#${idx + 1}</span>
+                  <span style="font-size:0.85rem; font-weight:700; color:var(--navy-800);">${escapeHtml(entry.timestamp || '')}</span>
+                </div>
+                ${getStatusBadgeHtml(entry.status)}
+              </div>
+
+              <div>
+                <div style="font-weight:800; font-size:1rem; color:var(--navy-900);">${escapeHtml(entry.receiver)}</div>
+                <div style="font-size:0.84rem; color:var(--text-muted);">From: ${escapeHtml(entry.sender)} &bull; <strong>${escapeHtml(formatFreightQty(entry))}</strong></div>
+                ${isAdditional && entry.reason ? `<div style="margin-top:4px;"><span class="reason-pill">${escapeHtml(entry.reason)}</span></div>` : ''}
+              </div>
+
+              ${entry.notes ? `<div style="font-size:0.85rem; background:var(--bg-subtle); padding:7px 10px; border-radius:6px; color:var(--text-main);">${escapeHtml(entry.notes)}</div>` : ''}
+
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border-light); padding-top:8px;">
+                <div>${buildPodIndicatorsHtml(entry)}</div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-outline btn-sm" data-toggle-cat="${entry.id}">${toggleLabel}</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-id="${entry.id}">Edit</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" data-del-id="${entry.id}">Del</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderManifest() {
+        const allStandard = appState.entries.filter((e) => e.category !== 'additional');
+        const allAdditional = appState.entries.filter((e) => e.category === 'additional');
+
+        const stdFreight = summarizeFreightUnits(allStandard);
+        const addFreight = summarizeFreightUnits(allAdditional);
+
+        document.getElementById('manifestCountBadge').textContent = String(allStandard.length);
+        document.getElementById('standardSubtotalText').textContent = `${allStandard.length} drops \u2022 ${stdFreight.text}`;
+
+        document.getElementById('additionalCountBadge').textContent = String(allAdditional.length);
+        document.getElementById('additionalSubtotalText').textContent = `${allAdditional.length} drops \u2022 ${addFreight.text}`;
+
+        renderManifestSection({
+          entries: allStandard.filter(matchesSearchAndFilter),
+          tableBodyId: 'manifestTableBody',
+          mobileCardsId: 'manifestMobileCards',
+          isAdditional: false
+        });
+
+        renderManifestSection({
+          entries: allAdditional.filter(matchesSearchAndFilter),
+          tableBodyId: 'additionalTableBody',
+          mobileCardsId: 'additionalMobileCards',
+          isAdditional: true
+        });
+
+        // Bind row actions across both sections
+        document.querySelectorAll('[data-lightbox-src]').forEach((el) => {
+          el.addEventListener('click', () => {
+            openLightbox(el.getAttribute('data-lightbox-src'), el.getAttribute('data-lightbox-title'));
+          });
+        });
+
+        document.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => startEditEntry(btn.getAttribute('data-edit-id')));
+        });
+
+        document.querySelectorAll('[data-toggle-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-cat');
+            const entry = appState.entries.find((item) => item.id === id);
+            if (!entry) return;
+            entry.category = entry.category === 'additional' ? 'standard' : 'additional';
+            saveState();
+            renderAll();
+            showToast(
+              entry.category === 'additional'
+                ? `Moved ${entry.receiver} to Additional Deliveries.`
+                : `Moved ${entry.receiver} to Standard Run.`
+            );
+          });
+        });
+
+        document.querySelectorAll('[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-id');
+            const entry = appState.entries.find((item) => item.id === id);
+            if (!entry) return;
+            openConfirm(
+              'Delete Delivery Drop?',
+              `Remove drop for ${entry.receiver} from this runsheet?`,
+              () => {
+                appState.entries = appState.entries.filter((item) => item.id !== id);
+                saveState();
+                renderAll();
+                showToast(`Deleted drop for ${entry.receiver}.`);
+              },
+              'Delete'
+            );
+          });
+        });
+      }
+
+      function initFilterAndSearch() {
+        document.querySelectorAll('#statusFilterBar .filter-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            document.querySelectorAll('#statusFilterBar .filter-pill').forEach((p) => p.classList.remove('active'));
+            pill.classList.add('active');
+            currentFilter = pill.getAttribute('data-filter') || 'ALL';
+            renderManifest();
+          });
+        });
+
+        document.getElementById('searchManifestInput').addEventListener('input', (e) => {
+          currentSearch = e.target.value.trim();
+          renderManifest();
+        });
+      }
+
+      /* ======================================================================
+         12. END-OF-DAY (EOD) PRINT/PDF, EMAIL, CLIPBOARD & JSON ARCHIVE
+         ====================================================================== */
+      function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (_) {
+          showToast('Could not copy automatically. Please copy manually.', 'warn');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildPlainTextReport() {
+        const m = appState.meta;
+        const odo = getOdometerStats();
+        const standardEntries = appState.entries.filter((e) => e.category !== 'additional');
+        const additionalEntries = appState.entries.filter((e) => e.category === 'additional');
+
+        const stdFreight = summarizeFreightUnits(standardEntries);
+        const addFreight = summarizeFreightUnits(additionalEntries);
+        const totalFreight = summarizeFreightUnits(appState.entries);
+
+        const lines = [
+          '====================================================',
+          'DELIVERY RUNSHEET & END-OF-DAY MANIFEST',
+          '====================================================',
+          `Date:         ${m.date || 'N/A'}`,
+          `Driver:       ${m.driver || 'N/A'}`,
+          `Route/Run:    ${m.route || 'N/A'}`,
+          `Shift Hours:  ${m.start || '--:--'} to ${m.end || '--:--'}`,
+          `Odometer:     Start ${m.odoStart || 'N/A'} km | Finish ${m.odoEnd || 'N/A'} km | Total: ${odo.formatted}`,
+          '----------------------------------------------------',
+          `SUMMARY: ${appState.entries.length} Total Drops (${standardEntries.length} Standard, ${additionalEntries.length} Additional) | ${totalFreight.text}`,
+          '----------------------------------------------------',
+          '',
+          `SECTION 1: STANDARD RUN DELIVERIES (${standardEntries.length} drops, ${stdFreight.text})`
+        ];
+
+        if (standardEntries.length === 0) {
+          lines.push('  (None recorded)');
+        } else {
+          standardEntries.forEach((e, idx) => {
+            const podTag = [
+              e.photo ? 'Photo POD' : '',
+              e.signature ? 'Signed' : (e.atl ? 'ATL' : '')
+            ].filter(Boolean).join(', ') || 'No POD';
+            lines.push(
+              `  ${idx + 1}. [${e.timestamp || '--:--'}] ${e.sender} -> ${e.receiver} | ${formatFreightQty(e, true)} | ${e.status} (${podTag})${e.notes ? ' | Note: ' + e.notes : ''}`
+            );
+          });
+        }
+
+        lines.push('');
+        lines.push(`SECTION 2: ADDITIONAL / EXTRA DELIVERIES (${additionalEntries.length} drops, ${addFreight.text})`);
+        if (m.additionalRoute || m.additionalStart || m.additionalEnd) {
+          lines.push(`Additional Route/Run: ${m.additionalRoute || 'N/A'} | Additional Shift: ${m.additionalStart || '--:--'} to ${m.additionalEnd || '--:--'}`);
+        }
+
+        if (additionalEntries.length === 0) {
+          lines.push('  (None recorded)');
+        } else {
+          additionalEntries.forEach((e, idx) => {
+            const podTag = [
+              e.photo ? 'Photo POD' : '',
+              e.signature ? 'Signed' : (e.atl ? 'ATL' : '')
+            ].filter(Boolean).join(', ') || 'No POD';
+            const reasonTag = e.reason ? ` [${e.reason}]` : '';
+            lines.push(
+              `  ${idx + 1}. [${e.timestamp || '--:--'}]${reasonTag} ${e.sender} -> ${e.receiver} | ${formatFreightQty(e, true)} | ${e.status} (${podTag})${e.notes ? ' | Note: ' + e.notes : ''}`
+            );
+          });
+        }
+
+        lines.push('====================================================');
+        return lines.join('\n');
+      }
+
+      function buildPrintSheetHtml() {
+        const m = appState.meta;
+        const odo = getOdometerStats();
+        const standardEntries = appState.entries.filter((e) => e.category !== 'additional');
+        const additionalEntries = appState.entries.filter((e) => e.category === 'additional');
+        const extraOnSeparatePage = Boolean(document.getElementById('printExtraSeparatePageCheck')?.checked);
+
+        const stdFreight = summarizeFreightUnits(standardEntries);
+        const addFreight = summarizeFreightUnits(additionalEntries);
+        const totalFreight = summarizeFreightUnits(appState.entries);
+        const photoEntries = appState.entries.filter((e) => Boolean(e.photo));
+
+        const renderRows = (list, includeReason) => {
+          if (list.length === 0) {
+            return `<tr><td colspan="${includeReason ? 8 : 7}" style="text-align:center; color:#64748b;">No entries recorded in this section.</td></tr>`;
+          }
+          return list.map((e, i) => {
+            const sigHtml = e.signature
+              ? `<img src="${e.signature}" class="print-sig-thumb" alt="Signature" />`
+              : (e.atl ? '<strong>ATL</strong>' : '&mdash;');
+            const podHtml = e.photo ? 'Photo Attached' : '&mdash;';
+            return `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${escapeHtml(e.timestamp || '')}</td>
+                <td>${escapeHtml(e.sender)} &rarr; <strong>${escapeHtml(e.receiver)}</strong></td>
+                ${includeReason ? `<td>${escapeHtml(e.reason || 'Ad-Hoc')}</td>` : ''}
+                <td>${escapeHtml(formatFreightQty(e))}</td>
+                <td>${escapeHtml(e.status)}</td>
+                <td>${sigHtml}<div style="font-size:7.5pt; color:#475569;">${podHtml}</div></td>
+                <td>${escapeHtml(e.notes || '')}</td>
+              </tr>
+            `;
+          }).join('');
+        };
+
+        const renderMiniHeader = (sectionTitle) => `
+          <div class="print-header">
+            <div>
+              ${appState.logos.carrier ? `<img src="${appState.logos.carrier}" class="print-logo" alt="Carrier Logo" />` : '<strong>CARRIER MANIFEST</strong>'}
+            </div>
+            <div class="print-title">
+              <h1>${sectionTitle}</h1>
+              <div style="font-size:9pt; color:#475569;">Date: ${escapeHtml(m.date || getTodayISO())} &bull; Driver: ${escapeHtml(m.driver || '—')} &bull; Run: ${escapeHtml(m.route || '—')}</div>
+            </div>
+            <div>
+              ${appState.logos.client ? `<img src="${appState.logos.client}" class="print-logo" alt="Client Logo" />` : '<strong>CLIENT ACCOUNT</strong>'}
+            </div>
+          </div>
+        `;
+
+        return `
+          ${renderMiniHeader('Delivery Runsheet & EOD Manifest')}
+
+          <table class="print-meta-table">
+            <tr>
+              <td><strong>Date:</strong> ${escapeHtml(m.date || '—')}</td>
+              <td><strong>Driver:</strong> ${escapeHtml(m.driver || '—')}</td>
+              <td><strong>Route / Run:</strong> ${escapeHtml(m.route || '—')}</td>
+            </tr>
+            <tr>
+              <td><strong>Shift:</strong> ${escapeHtml(m.start || '--:--')} &ndash; ${escapeHtml(m.end || '--:--')}</td>
+              <td colspan="2"><strong>Odometer:</strong> ${escapeHtml(m.odoStart || '—')} &rarr; ${escapeHtml(m.odoEnd || '—')} km (<strong>${escapeHtml(odo.formatted)}</strong>)</td>
+            </tr>
+          </table>
+
+          <div class="print-kpi-row">
+            <div class="print-kpi-box"><strong>${standardEntries.length}</strong><br/><small>Standard Drops (${escapeHtml(stdFreight.text)})</small></div>
+            <div class="print-kpi-box"><strong>${additionalEntries.length}</strong><br/><small>Additional Drops (${escapeHtml(addFreight.text)})</small></div>
+            <div class="print-kpi-box"><strong>${appState.entries.length}</strong><br/><small>Combined Drops (${escapeHtml(totalFreight.text)})</small></div>
+            <div class="print-kpi-box"><strong>${escapeHtml(odo.formatted)}</strong><br/><small>Total Distance</small></div>
+          </div>
+
+          <!-- SECTION 1: STANDARD SCHEDULED RUN -->
+          <div class="print-section-heading">Section 1: Standard Run Deliveries (${standardEntries.length} drops &bull; ${escapeHtml(stdFreight.text)})</div>
+          <table class="print-manifest-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Sender &rarr; Receiver</th>
+                <th>Freight Qty &amp; Type</th>
+                <th>Status</th>
+                <th>Signature / POD</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>${renderRows(standardEntries, false)}</tbody>
+          </table>
+          <div class="print-section-subtotal">Section 1 Subtotal: ${standardEntries.length} Standard Drops &bull; ${escapeHtml(stdFreight.text)}</div>
+
+          <!-- SECTION 2: SEPARATE ADDITIONAL / EXTRA DELIVERIES SCHEDULE -->
+          <div class="print-extra-schedule-block ${extraOnSeparatePage ? 'start-new-page' : ''}">
+            ${extraOnSeparatePage ? renderMiniHeader('Additional / Extra Deliveries Schedule') : ''}
+            <div class="print-section-heading is-extra">Section 2: Additional / Extra Deliveries Schedule (${additionalEntries.length} drops &bull; ${escapeHtml(addFreight.text)})</div>
+            ${(m.additionalRoute || m.additionalStart || m.additionalEnd) ? `
+              <table class="print-meta-table" style="margin-bottom:8px;">
+                <tr>
+                  <td><strong>Additional Route / Run:</strong> ${escapeHtml(m.additionalRoute || '—')}</td>
+                  <td><strong>Additional Shift:</strong> ${escapeHtml(m.additionalStart || '--:--')} &ndash; ${escapeHtml(m.additionalEnd || '--:--')}</td>
+                </tr>
+              </table>
+            ` : ''}
+            <table class="print-manifest-table">
+              <thead>
+                <tr>
+                  <th style="background:#78350f !important;">#</th>
+                  <th style="background:#78350f !important;">Time</th>
+                  <th style="background:#78350f !important;">Sender &rarr; Receiver</th>
+                  <th style="background:#78350f !important;">Reason / Charge Code</th>
+                  <th style="background:#78350f !important;">Freight Qty &amp; Type</th>
+                  <th style="background:#78350f !important;">Status</th>
+                  <th style="background:#78350f !important;">Signature / POD</th>
+                  <th style="background:#78350f !important;">Notes</th>
+                </tr>
+              </thead>
+              <tbody>${renderRows(additionalEntries, true)}</tbody>
+            </table>
+            <div class="print-section-subtotal is-extra">Section 2 Subtotal: ${additionalEntries.length} Additional Drops &bull; ${escapeHtml(addFreight.text)}</div>
+          </div>
+
+          <div class="print-signoff">
+            <div class="print-signoff-box">Driver Signature: ___________________________ &nbsp;&nbsp; Date: ______________</div>
+            <div class="print-signoff-box">Depot / Supervisor Sign-Off: ___________________ &nbsp;&nbsp; Date: ______________</div>
+          </div>
+
+          ${photoEntries.length > 0 ? `
+            <div class="print-pod-appendix">
+              ${renderMiniHeader('Appendix: Photo Proof of Delivery')}
+              <div class="print-section-heading">Photo Proof of Delivery (${photoEntries.length} Photos)</div>
+              <div class="print-pod-grid">
+                ${photoEntries.map((e) => `
+                  <div class="print-pod-item">
+                    <img src="${e.photo}" alt="POD ${escapeHtml(e.receiver)}" />
+                    <div style="font-size:8.5pt; margin-top:4px;">
+                      <strong>${escapeHtml(e.receiver)}</strong> ${e.category === 'additional' ? '<span style="color:#92400e; font-weight:700;">[ADDITIONAL]</span>' : ''}<br/>
+                      <span style="color:#475569;">${escapeHtml(e.timestamp || '')} &bull; ${escapeHtml(e.status)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function initEodActions() {
+        document.getElementById('btnPrintPdf').addEventListener('click', () => {
+          document.getElementById('printSheet').innerHTML = buildPrintSheetHtml();
+          window.print();
+        });
+
+        document.getElementById('btnEmailEod').addEventListener('click', () => {
+          const m = appState.meta;
+          const subject = encodeURIComponent(
+            `EOD Delivery Runsheet - ${m.date || getTodayISO()}${m.route ? ' - ' + m.route : ''}${m.driver ? ' (' + m.driver + ')' : ''}`
+          );
+          const body = encodeURIComponent(buildPlainTextReport());
+          window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        });
+
+        document.getElementById('btnCopyReport').addEventListener('click', () => {
+          copyTextToClipboard(buildPlainTextReport(), 'Full EOD Runsheet report copied to clipboard!');
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const standardEntries = appState.entries.filter((e) => e.category !== 'additional');
+          const additionalEntries = appState.entries.filter((e) => e.category === 'additional');
+          const exportPayload = {
+            ...appState,
+            sections: {
+              standardDeliveries: standardEntries,
+              additionalDeliveries: additionalEntries
+            },
+            summary: {
+              totalDrops: appState.entries.length,
+              standardDrops: standardEntries.length,
+              additionalDrops: additionalEntries.length,
+              odometer: getOdometerStats()
+            }
+          };
+          const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `runsheet-${appState.meta.date || getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Runsheet JSON backup exported with separated sections.');
+        });
+
+        const importInput = document.getElementById('importJsonInput');
+        document.getElementById('btnImportJson').addEventListener('click', () => importInput.click());
+        importInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries)) {
+                throw new Error('Invalid runsheet format');
+              }
+              appState = {
+                logos: { ...appState.logos, ...(parsed.logos || {}) },
+                meta: { ...appState.meta, ...(parsed.meta || {}) },
+                lists: {
+                  senders: Array.isArray(parsed.lists?.senders) ? parsed.lists.senders : appState.lists.senders,
+                  receivers: Array.isArray(parsed.lists?.receivers) ? parsed.lists.receivers : appState.lists.receivers
+                },
+                entries: parsed.entries
+              };
+              saveState();
+              initMetadataBindings();
+              resetDeliveryForm();
+              renderAll();
+              showToast('Runsheet JSON backup restored!');
+            } catch (_) {
+              showToast('Invalid JSON backup file.', 'err');
+            } finally {
+              importInput.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Archive & Start New Day
+        document.getElementById('btnStartNewDay').addEventListener('click', () => {
+          openConfirm(
+            'Archive & Start New Day?',
+            'This will download a JSON archive of today’s runsheet, clear all logged deliveries for a fresh shift, and keep your custom logos and saved Sender/Receiver lists.',
+            () => {
+              // Auto-download JSON archive before clearing if there are entries
+              if (appState.entries.length > 0) {
+                const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `archive-runsheet-${appState.meta.date || getTodayISO()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }
+
+              appState.entries = [];
+              appState.meta.date = getTodayISO();
+              appState.meta.start = getNowTimeHHMM();
+              appState.meta.end = '';
+              appState.meta.additionalStart = '';
+              appState.meta.additionalEnd = '';
+              // Carry forward previous finish odometer as next day's start odometer if available
+              appState.meta.odoStart = appState.meta.odoEnd || '';
+              appState.meta.odoEnd = '';
+              saveState();
+              initMetadataBindings();
+              resetDeliveryForm();
+              renderAll();
+              showToast('Previous run archived. Ready for new day!');
+            },
+            'Archive & Clear'
+          );
+        });
+      }
+
+      /* ======================================================================
+         13. UTILITIES & INITIALIZATION
+         ====================================================================== */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderAll() {
+        renderLogos();
+        renderDatalists();
+        renderKPIs();
+        renderManifest();
+      }
+
+      function initModals() {
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        document.getElementById('confirmModalActionBtn').addEventListener('click', () => {
+          closeModal('confirmModal');
+          if (typeof confirmCallback === 'function') {
+            confirmCallback();
+            confirmCallback = null;
+          }
+        });
+      }
+
+      // Bootstrap on DOMContentLoaded
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        setupLogoUploaders();
+        initMetadataBindings();
+        initManageListsModal();
+        initEntryForm();
+        initFilterAndSearch();
+        initEodActions();
+        initModals();
+        checkUrlHashForSync();
+        renderAll();
+        signaturePad.resize();
+        if (syncConfig.autoSync && syncConfig.token && syncConfig.gistId) {
+          pullListsFromGist(true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
